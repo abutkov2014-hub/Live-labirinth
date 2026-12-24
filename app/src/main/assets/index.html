@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Живий лабіринт</title>
+<meta name="claude:search" content="Гра-лабіринт, у якому після кожного ходу з'являється або зникає одна стіна. Гравець веде кицю, мишку чи жабку стрілками до фінішу на полі 3×3, 5×5 або 9×9. Кожна фігурка має свій вигляд лабіринту: цегла, дерево або кущі.">
+<style>
+:root{--bg:#fff;--fg:#1c1c1c;--mut:#5f5f5a;--btn:#eeece6;color-scheme:light}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;touch-action:manipulation;user-select:none}
+button{font:inherit;color:var(--fg);background:var(--btn);border:0;border-radius:12px;cursor:pointer}
+button:focus-visible{outline:3px solid #1971c2;outline-offset:2px}
+nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=true]{background:var(--fg);color:#fff}
+#info{color:var(--mut);font-size:14px;text-align:center;min-height:18px}
+#actions{display:flex;gap:28px}
+.round{width:76px;height:76px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;line-height:1.15;padding:4px}
+#power{background:#7b1230}#restart{background:#2b8a3e}
+#wrap{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
+#board{width:100%;height:100%;max-width:480px}
+#pad{display:grid;grid-template-columns:repeat(3,72px);grid-auto-rows:56px;gap:8px}
+#pad button{font-size:28px;background:#a9dcf5;color:#0b3550}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#menu{position:fixed;inset:0;z-index:3;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}
+#menu[hidden],#bubble[hidden]{display:none}
+.sheet{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#figs button{width:90px;padding:6px 4px;font-size:13px;border:3px solid transparent}
+#figs svg{width:60px;height:60px;display:block;margin:auto}
+#colors button{width:44px;height:44px;border-radius:50%;border:2px solid #bbb}
+#menu button[aria-pressed=true]{border:3px solid #1c1c1c}
+#done{padding:10px;background:#a9dcf5}
+#bubble{position:fixed;z-index:2;max-width:220px;width:max-content;padding:10px 14px;background:#fff;color:#111;border:2.5px solid #111;border-radius:22px;font-weight:700;font-size:15px;text-align:center;pointer-events:none}
+#bubble i{position:absolute;width:14px;height:14px;background:#fff;border:solid #111;border-width:0 2.5px 2.5px 0;bottom:-9px;margin-left:-7px;transform:rotate(45deg)}
+#bubble.below i{bottom:auto;top:-9px;transform:rotate(225deg)}
+.tail{animation:wag 1.6s ease-in-out infinite alternate}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+</style>
+</head>
+<body>
+<nav id="levels"><button data-n="3">3×3</button><button data-n="5">5×5</button><button data-n="9">9×9</button><button id="look">🎨 Вигляд</button></nav>
+<div id="info" aria-live="polite"></div>
+<div id="actions"><button class="round" id="power">Супер&shy;сила</button><button class="round" id="restart">Новий лабіринт</button></div>
+<div id="wrap"><svg id="board" role="img" aria-label="Лабіринт"><defs id="defs"></defs><g id="maze"></g>
+<g id="cat"><ellipse id="shadow" cy=".34" rx=".28" ry=".06" fill="#000" opacity=".2"/><g id="body"><g id="flip"></g></g></g></svg></div>
+<div id="pad">
+<button id="up" aria-label="Вгору">▲</button><button id="left" aria-label="Ліворуч">◀</button><button id="down" aria-label="Вниз">▼</button><button id="right" aria-label="Праворуч">▶</button>
+</div>
+<div id="bubble" role="status" hidden><span id="say"></span><i id="tip"></i></div>
+<div id="menu" hidden><div class="sheet" role="dialog" aria-label="Вигляд"><b>Фігурка (і скін лабіринту)</b><div class="row" id="figs"></div><b>Колір фону</b><div class="row" id="colors"></div><button id="done">Готово</button></div></div>
+<script>
+// Клітинки 0..n*n-1. Стіна = ключ "a-b" між сусідніми клітинками.
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+function neighbors(n,c){const r=Math.floor(c/n),x=c%n,o=[];if(r>0)o.push(c-n);if(r<n-1)o.push(c+n);if(x>0)o.push(c-1);if(x<n-1)o.push(c+1);return o;}
+function path(n,walls,from,to,rnd=Math.random){
+  const prev=new Map([[from,null]]),q=[from];
+  for(let i=0;i<q.length;i++){const c=q[i];
+    for(const d of neighbors(n,c).sort(()=>rnd()-.5))if(!prev.has(d)&&!walls.has(key(c,d))){prev.set(d,c);q.push(d);}}
+  if(!prev.has(to))return null;
+  const p=[];for(let c=to;c!==null;c=prev.get(c))p.unshift(c);return p;
+}
+function allEdges(n){const e=[];for(let c=0;c<n*n;c++)for(const d of neighbors(n,c))if(d>c)e.push([c,d]);return e;}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// Кількість незалежних (без спільних проходів) шляхів, не більше 2
+function routes(n,walls,s,t){
+  const used=new Set();let f=0;
+  for(;f<2;f++){const prev=new Map([[s,null]]),q=[s];
+    for(let i=0;i<q.length&&!prev.has(t);i++){const c=q[i];
+      for(const d of neighbors(n,c))if(!prev.has(d)&&!walls.has(key(c,d))&&!used.has(c+'>'+d)){prev.set(d,c);q.push(d);}}
+    if(!prev.has(t))break;
+    for(let c=t;c!==s;c=prev.get(c)){const p=prev.get(c);if(used.has(c+'>'+p))used.delete(c+'>'+p);else used.add(p+'>'+c);}}
+  return f;
+}
+const minSteps=n=>n===9?8:5;
+const wanted=n=>n===9?2:1; // два шляхи лише на складному рівні
+function generate(n){
+  for(;;){
+    const walls=new Set(allEdges(n).map(([a,b])=>key(a,b))),seen=new Set([0]),stack=[0];
+    while(stack.length){const c=stack[stack.length-1],f=neighbors(n,c).filter(d=>!seen.has(d));
+      if(!f.length){stack.pop();continue;}const d=pick(f);walls.delete(key(c,d));seen.add(d);stack.push(d);}
+    for(let i=n===3?1+Math.floor(Math.random()*2):Math.round(n*n*0.15);i>0&&walls.size;i--)walls.delete(pick([...walls]));
+    // усі пари клітинок і довжина найкоротшого шляху між ними
+    const pairs=[];
+    for(let a=0;a<n*n;a++){const dist=new Map([[a,0]]),q=[a];
+      for(let i=0;i<q.length;i++)for(const d of neighbors(n,q[i]))if(!dist.has(d)&&!walls.has(key(q[i],d))){dist.set(d,dist.get(q[i])+1);q.push(d);}
+      for(const [b,len] of dist)if(b!==a)pairs.push([a,b,len]);}
+    const max=Math.max(...pairs.map(p=>p[2]));
+    // мінімум: на 2–5 ходів менше за найдовший у цьому лабіринті, але не нижче порогу рівня
+    const min=Math.max(minSteps(n),max-(2+Math.floor(Math.random()*4)));
+    const fit=pairs.filter(p=>p[2]>=min&&routes(n,walls,p[0],p[1])>=wanted(n));
+    if(fit.length){const [start,exit]=pick(fit);return {walls,start,exit,min,max};}
+  }
+}
+// Одна зміна після ходу. Повертає {key, added} або null.
+// Шлях не коротшає, кількість незалежних шляхів не зменшується.
+function mutate(n,walls,pos,exit,last,block=1){
+  const p=path(n,walls,pos,exit),d0=p.length,f0=routes(n,walls,pos,exit),want=wanted(n),need=Math.min(f0,want);
+  const test=k=>{const had=walls.has(k);had?walls.delete(k):walls.add(k);const q=path(n,walls,pos,exit);
+    const r=q&&q.length>=d0?routes(n,walls,pos,exit):0;had?walls.add(k):walls.delete(k);return {d:q?q.length:0,r};};
+  const ok=(k,t=test(k))=>k!==last&&t.r>=need;
+  const all=allEdges(n).map(([a,b])=>key(a,b));
+  let c=[];
+  if(f0<want)c=all.filter(k=>k!==last&&test(k).r===2);
+  else if(Math.random()<block)c=p.slice(1).map((v,i)=>key(p[i],v)).filter(k=>{const t=test(k);return t.d>d0&&ok(k,t);});
+  if(!c.length){const v=all.filter(k=>ok(k));const more=walls.size<Math.round((n-1)*(n-1)*0.8);
+    const s=v.filter(k=>walls.has(k)!==more);c=s.length?s:v;}
+  if(!c.length)return null;
+  const k=pick(c),added=!walls.has(k);added?walls.add(k):walls.delete(k);
+  return {key:k,added};
+}
+// ── Фігурки (в профіль, дивляться праворуч), фініші та скіни лабіринту
+const P=(d,fill,extra='')=>`<path d="${d}" fill="${fill}" ${extra}/>`;
+const E=(cx,cy,rx,ry,fill,extra='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const L=(d,color,w,extra='')=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const OUT='stroke="#333" stroke-width=".018"';
+const eye=(x,y,r=.035)=>`<g class="eye">${E(x,y,r,r,'#111')}${E(x+.012,y-.012,r*.3,r*.3,'#fff')}</g>`;
+const tail=(x,y,inner)=>`<g transform="translate(${x} ${y})"><g class="tail">${inner}</g></g>`;
+
+const catArt=
+  tail(-.24,.08,L('M0 0 C-.2 0 -.2 -.2 -.1 -.3','#333',.11)+L('M0 0 C-.2 0 -.2 -.2 -.1 -.3','#c9c9c9',.08)+L('M0 0 C-.2 0 -.2 -.2 -.1 -.3','#5d5d5d',.08,'stroke-dasharray=".04 .07" style="stroke-linecap:butt"'))+
+  [-.2,-.1,.08,.18].map((x,i)=>L(`M${x} .16 L${x+(i%2?.02:-.01)} .31`,'#333',.085)+L(`M${x} .16 L${x+(i%2?.02:-.01)} .31`,'#d8d8d8',.055)).join('')+
+  E(-.04,.1,.25,.15,'#c4c4c4',OUT)+E(-.02,.18,.19,.06,'#fff')+
+  L('M-.18 -.03 Q-.14 .05 -.17 .13','#5d5d5d',.04)+L('M-.07 -.05 Q-.02 .04 -.06 .15','#5d5d5d',.04)+L('M.05 -.04 Q.09 .03 .06 .11','#5d5d5d',.04)+
+  P('M.08 -.14 L.1 -.34 L.21 -.22Z','#8d8d8d',OUT)+P('M.23 -.22 L.33 -.33 L.33 -.13Z','#c4c4c4',OUT)+
+  E(.21,-.07,.16,.15,'#c4c4c4',OUT)+E(.29,-.01,.09,.065,'#fff')+
+  L('M.14 -.19 L.17 -.14 M.21 -.21 L.21 -.15','#5d5d5d',.028)+eye(.25,-.09)+
+  P('M.35 -.045 l.035 0 l-.02 .03Z','#e2778a')+L('M.31 .01 L.43 -.01 M.31 .03 L.42 .06','#555',.01);
+
+const mouseArt=
+  tail(-.24,.18,L('M0 0 C-.18 .04 -.24 -.1 -.14 -.2','#d98f8f',.035))+
+  E(-.14,.29,.08,.035,'#e8a7a0')+E(.14,.29,.055,.03,'#e8a7a0')+
+  P('M-.27 .15 C-.29 -.12 .02 -.2 .17 -.08 C.27 -.02 .34 .08 .42 .13 C.34 .25 .15 .28 -.08 .28 C-.2 .28 -.27 .24 -.27 .15Z','#8a5a36',OUT)+
+  E(-.02,.22,.17,.05,'#c29a72')+
+  E(.06,-.13,.12,.12,'#8a5a36',OUT)+E(.06,-.13,.075,.075,'#e8a7a0')+
+  eye(.23,.04)+E(.42,.13,.03,.03,'#e2778a')+L('M.33 .15 L.42 .23 M.31 .16 L.34 .26','#444',.01);
+
+const frogArt=
+  L('M.14 .14 L.2 .3 L.3 .31','#2f8f3e',.065)+
+  P('M-.3 .2 C-.32 -.02 -.05 -.14 .1 -.17 C.28 -.21 .42 -.08 .4 .03 C.38 .16 .24 .27 .02 .28 C-.14 .29 -.28 .29 -.3 .2Z','#3fae49',OUT)+
+  P('M-.1 .22 C.06 .14 .24 .12 .39 .06 C.36 .2 .2 .28 -.02 .27Z','#ffd93b')+
+  L('M.4 .03 Q.29 .08 .16 .06','#1f5f2a',.02)+
+  E(.17,-.17,.1,.1,'#3fae49',OUT)+E(.19,-.18,.062,.062,'#fff')+eye(.205,-.18,.036)+
+  E(-.14,.14,.15,.11,'#2f8f3e',OUT)+L('M-.06 .2 L-.22 .31 L-.04 .31','#2f8f3e',.065)+
+  E(-.14,.05,.03,.022,'#7fd06f')+E(-.02,-.03,.025,.018,'#7fd06f');
+
+// фініші
+const mouseHole=E(0,.3,.42,.08,'#0003')+
+  P('M-.36 .32 L-.36 -.02 A.36 .34 0 0 1 .36 -.02 L.36 .32Z','#d8c29a',OUT)+
+  P('M-.24 .32 L-.24 .03 A.24 .25 0 0 1 .24 .03 L.24 .32Z','#1c1008','stroke="#7a5630" stroke-width=".045"');
+const bowl=E(0,.32,.4,.06,'#0003')+E(0,.02,.34,.1,'#8f1d1d')+
+  [[-.19,0],[-.07,-.04],[.06,-.02],[.18,0],[-.12,.03],[.01,.02],[.13,.03],[-.01,-.08],[.1,-.07]].map(([x,y])=>E(x,y,.065,.05,'#b9772f','stroke="#6d4216" stroke-width=".015"')).join('')+
+  P('M-.36 .03 Q0 .15 .36 .03 L.27 .29 Q0 .36 -.27 .29Z','#d63a3a',OUT)+L('M-.23 .2 Q0 .26 .23 .2','#fff',.025);
+const pond=E(0,.08,.44,.3,'#8b7b52')+E(0,.09,.38,.25,'#4ea8de')+L('M-.2 .1 Q-.02 .02 .16 .1 M-.08 .22 Q.05 .17 .18 .22','#d8f1ff',.025)+
+  [[-.36,.04,-.34],[-.27,-.06,-.4],[.34,.02,-.36],[.27,-.08,-.3],[.4,.14,-.14]].map(([x,y,t])=>L(`M${x} ${y+.08} Q${x-.02} ${(y+t)/2} ${x} ${t}`,'#3c7d2c',.03)+E(x,t+.05,.035,.085,'#7a4a1f')).join('')+
+  L('M-.3 .26 Q-.4 .12 -.45 .02 M.3 .27 Q.4 .2 .46 .08','#4f9a36',.035);
+
+// стіни: горизонтальний відрізок від (0,0) до (1,0)
+const R=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+const brickWall=R(-.11,-.11,1.22,.22,'#d9c3a5','rx=".02"')+
+  [[-.1,-.1,.29],[.22,-.1,.39],[.64,-.1,.46],[-.1,.008,.44],[.37,.008,.39],[.79,.008,.31]].map(([x,y,w],i)=>R(x,y,w,.092,i%2?'#9c3b25':'#8a2f1f','rx=".012"')).join('');
+const bushWall=[0,.17,.34,.5,.66,.83,1].map((x,i)=>E(x,i%2?.015:-.012,.13,.12,'#2e7d32')).join('')+
+  [.04,.2,.37,.55,.71,.88,.99].map((x,i)=>E(x,i%2?-.04:.02,.065,.055,i%3?'#4caf50':'#66bb6a')).join('')+
+  [.11,.44,.79].map(x=>E(x,.055,.035,.03,'#1b5e20')).join('');
+const logWall=R(-.11,-.11,1.22,.22,'#8b5a2b','rx=".1" stroke="#4a2c12" stroke-width=".022"')+
+  L('M.08 -.045 H.5 M.62 -.03 H.86 M.2 .04 H.74','#5e3a17',.018)+L('M.1 -.078 H.82','#b98550',.02)+
+  E(1.02,0,.07,.095,'#d7a86e','stroke="#4a2c12" stroke-width=".018"')+E(1.02,0,.035,.05,'none','stroke="#8b5a2b" stroke-width=".014"');
+
+// підлога: плитка розміром 1×1 клітинка
+const cobble=R(0,0,1,1,'#b9bbbd')+
+  [[.17,.14,.16,.12],[.5,.12,.15,.11],[.83,.15,.15,.13],[.06,.41,.11,.13],[.33,.39,.15,.13],[.67,.4,.17,.12],[.95,.42,.08,.12],[.16,.66,.15,.12],[.5,.66,.15,.13],[.83,.68,.15,.12],[.06,.9,.1,.09],[.33,.89,.15,.09],[.67,.9,.17,.09],[.94,.9,.07,.09]]
+  .map(([x,y,a,b],i)=>E(x,y,a,b,['#dcdddf','#d2d4d6','#e4e5e6'][i%3])).join('');
+const sand=R(0,0,1,1,'#f0d58c')+[[.1,.2],[.34,.08],[.62,.27],[.86,.12],[.22,.52],[.48,.44],[.78,.56],[.12,.82],[.4,.74],[.66,.9],[.92,.8],[.55,.6]]
+  .map(([x,y],i)=>E(x,y,i%3?.016:.028,i%3?.012:.02,i%2?'#d9b663':'#fae7ae')).join('');
+const planks=R(0,0,1,1,'#d9ac72')+R(0,.25,1,.25,'#cf9f63')+R(0,.75,1,.25,'#e0b67e')+
+  L('M0 .25 H1 M0 .5 H1 M0 .75 H1 M0 0 H1 M.3 0 V.25 M.72 .25 V.5 M.45 .5 V.75 M.15 .75 V1','#9a6c3a',.012)+
+  L('M.45 .1 Q.6 .14 .8 .1 M.1 .37 H.45 M.6 .63 Q.75 .59 .9 .63 M.35 .88 H.7','#b98a52',.009);
+
+const FIGS={
+  cat:{name:'Киця',acc:'кицю',art:catArt,goal:bowl,goalName:'мисочки',floor:planks,wall:logWall,super:'Супер киця! Мяу!',tired:'Киця втомилася. Мр-р-р'},
+  mouse:{name:'Мишка',acc:'мишку',art:mouseArt,goal:mouseHole,goalName:'нірки',floor:cobble,wall:brickWall,super:'Супер мишка! Пі-пі!',tired:'Мишка втомилася. Пі-і-і'},
+  frog:{name:'Жабка',acc:'жабку',art:frogArt,goal:pond,goalName:'калюжки',floor:sand,wall:bushWall,super:'Супер жабка! Ква!',tired:'Жабка втомилася. Ква-а-а'},
+};
+const COLORS={'Білий':'#ffffff','Кремовий':'#fff4dc','Блакитний':'#e3f2fd','М’ятний':'#e4f6e8','Рожевий':'#fde8ef'};
+const BLOCK={3:.6,5:.45,9:.6},ZONE=3,SERIES={3:4,5:5},NEXT={3:5,5:9};
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let prefs={fig:'cat',bg:'#ffffff'},face=1;
+try{const p=JSON.parse(localStorage.getItem('maze-look'));if(p&&FIGS[p.fig]&&Object.values(COLORS).includes(p.bg))prefs=p;}catch(e){}
+let S,at={x:0,y:0},anim=0,timer=0,hush=0;
+const sizeFor=(base,done)=>SERIES[base]&&done%SERIES[base]===SERIES[base]-1?NEXT[base]:base;
+// base — обраний рівень, done — скільки ігор на ньому вже пройдено
+function start(base,done=0){clearTimeout(timer);unsay();const n=sizeFor(base,done),m=generate(n);S={base,done,used:false,n,walls:m.walls,pos:m.start,exit:m.exit,last:null,change:null,moves:0,armed:false};place();draw();}
+// хмарка з реплікою над кицею
+function bubble(){const b=$('bubble');if(b.hidden)return;
+  const m=$('board').getScreenCTM(),px=m.a*(at.x+.5)+m.e,top=m.d*(at.y+.05)+m.f,w=b.offsetWidth,h=b.offsetHeight;
+  const left=Math.max(6,Math.min(innerWidth-w-6,px-w/2)),below=top-h-14<4;
+  b.classList.toggle('below',below);b.style.left=left+'px';
+  b.style.top=(below?m.d*(at.y+.95)+m.f+14:top-h-12)+'px';
+  $('tip').style.left=Math.max(16,Math.min(w-16,px-left))+'px';}
+function say(text){clearTimeout(hush);$('say').textContent=text;$('bubble').hidden=false;bubble();hush=setTimeout(unsay,2200);}
+function unsay(){clearTimeout(hush);$('bubble').hidden=true;}
+const nearExit=()=>Math.abs(S.pos%S.n-S.exit%S.n)+Math.abs(Math.floor(S.pos/S.n)-Math.floor(S.exit/S.n))<=ZONE;
+function cat(x,y,lift,sx,sy,look,dive=0){at={x,y};
+  $('cat').style.opacity=1-dive*dive;
+  $('cat').setAttribute('transform',`translate(${x+.5} ${y+.5+dive*.25}) scale(${1-dive*.8})`);
+  $('body').setAttribute('transform',`translate(0 ${-lift}) translate(0 .33) scale(${sx} ${sy}) translate(0 -.33)`);
+  $('shadow').setAttribute('transform',`translate(0 .33) scale(${1-Math.min(lift,.6)}) translate(0 -.33)`);
+  if(look)face=Math.sign(look);
+  $('flip').setAttribute('transform',`scale(${face} 1)`);
+  bubble();
+}
+function place(){cancelAnimationFrame(anim);cat(S.pos%S.n,Math.floor(S.pos/S.n),0,1,1,0);}
+function run(ms,step){cancelAnimationFrame(anim);if(calm){step(1);return;}let t0;
+  const f=now=>{t0??=now;const t=Math.min(1,(now-t0)/ms);step(t);if(t<1)anim=requestAnimationFrame(f);};anim=requestAnimationFrame(f);}
+function nextLater(){clearTimeout(timer);timer=setTimeout(()=>start(S.base,S.done+1),1400);}
+function walk(jump){
+  const a={...at},x=S.pos%S.n,y=Math.floor(S.pos/S.n),look=Math.sign(x-a.x)*.04,won=S.pos===S.exit;
+  run(jump?520:240,t=>{const e=t*t*(3-2*t),arc=Math.sin(Math.PI*t);
+    cat(a.x+(x-a.x)*e,a.y+(y-a.y)*e,arc*(jump?.8:.18),1-arc*.08,1+arc*.12,look);
+    if(t===1){cat(x,y,0,1,1,0);if(won)run(800,u=>cat(x,y,Math.sin(Math.PI*Math.min(1,u*2))*.3,1,1,0,prefs.fig==='cat'?0:Math.max(0,u*2-1)));}});
+}
+function bump(dx,dy){const x=S.pos%S.n,y=Math.floor(S.pos/S.n);
+  run(180,t=>{const k=Math.sin(Math.PI*t)*.12;cat(x+dx*k,y+dy*k,0,1,1,dx*.04);});}
+function draw(){
+  const {n,walls,pos,exit,armed}=S,won=pos===exit,f=FIGS[prefs.fig];
+  // стіна: горизонтальна або повернута на 90°
+  const wall=(x,y,vert)=>`<use href="#wall" transform="translate(${x} ${y})${vert?' rotate(90)':''}"/>`;
+  let h=`<rect width="${n}" height="${n}" fill="url(#floor)"/><g transform="translate(${exit%n+.5} ${Math.floor(exit/n)+.5})">${f.goal}</g>`;
+  for(const k of walls){const [a,b]=k.split('-').map(Number),r=Math.floor(b/n),c=b%n;h+=wall(c,r,b-a===1);}
+  for(let i=0;i<n;i++)h+=wall(i,0)+wall(i,n)+wall(0,i,true)+wall(n,i,true);
+  $('defs').innerHTML=`<pattern id="floor" width="1" height="1" patternUnits="userSpaceOnUse">${f.floor}</pattern><g id="wall">${f.wall}</g>`;
+  $('maze').innerHTML=h;
+  if($('flip').dataset.fig!==prefs.fig){$('flip').innerHTML=f.art;$('flip').dataset.fig=prefs.fig;}
+  $('board').setAttribute('viewBox',`-.14 -.14 ${n+.28} ${n+.28}`);
+  document.body.style.setProperty('--bg',prefs.bg);
+  $('power').style.display=n===9?'':'none';
+  $('info').textContent=won?`Перемога! Ходів: ${S.moves}. Наступна гра…`:
+    (SERIES[S.base]?(n!==S.base?`Бонус ${n}×${n}! `:`Гра ${S.done%SERIES[S.base]+1} з ${SERIES[S.base]}. `):'')+`Ходів: ${S.moves}. `+(armed?'Оберіть напрямок стрибка.':`Доведіть ${f.acc} до ${f.goalName}.`);
+  for(const b of $('levels').querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===S.base);
+}
+function move(dx,dy){
+  const {n,walls,pos,exit}=S;if(pos===exit)return;
+  const x=pos%n+dx,y=Math.floor(pos/n)+dy;if(x<0||y<0||x>=n||y>=n){bump(dx,dy);return;}
+  const to=y*n+x,blocked=walls.has(key(pos,to)),jump=blocked&&S.armed;
+  if(blocked&&!jump){bump(dx,dy);return;}
+  S.pos=to;S.moves++;S.change=null;
+  unsay();
+  if(jump){S.used=true;S.armed=false;}
+  const scared=S.armed&&to!==exit&&nearExit();if(scared)S.armed=false;
+  if(to===exit){S.armed=false;nextLater();}
+  else{S.change=mutate(n,walls,to,exit,S.last,BLOCK[n]);if(S.change)S.last=S.change.key;}
+  if(navigator.vibrate)try{navigator.vibrate(jump?40:15)}catch(e){}
+  draw();walk(jump);if(scared)say('Ні, я боюсь. Я впаду');
+}
+const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+for(const id in DIR)$(id).onclick=()=>move(...DIR[id]);
+addEventListener('keydown',e=>{const d=DIR[e.key.replace('Arrow','').toLowerCase()];if(d&&$('menu').hidden){e.preventDefault();move(...d);}});
+for(const b of $('levels').querySelectorAll('[data-n]'))b.onclick=()=>start(+b.dataset.n);
+$('power').onclick=()=>{
+  if(S.n!==9||S.pos===S.exit)return;
+  if(S.armed){S.armed=false;unsay();}
+  else if(S.used)say(FIGS[prefs.fig].tired);
+  else if(nearExit())say('Ні, я боюсь. Я впаду');
+  else{S.armed=true;say(FIGS[prefs.fig].super);}
+  draw();
+};
+addEventListener('resize',bubble);
+// меню вигляду
+function menu(){
+  $('figs').innerHTML=Object.entries(FIGS).map(([id,f])=>`<button data-fig="${id}" aria-pressed="${id===prefs.fig}"><svg viewBox="-.5 -.5 1 1">${f.art}</svg>${f.name}</button>`).join('');
+  $('colors').innerHTML=Object.entries(COLORS).map(([name,c])=>`<button data-bg="${c}" aria-label="${name}" aria-pressed="${c===prefs.bg}" style="background:${c}"></button>`).join('');
+}
+$('look').onclick=()=>{unsay();menu();$('menu').hidden=false;};
+$('menu').onclick=e=>{
+  const b=e.target.closest('button');
+  if(e.target===$('menu')||b?.id==='done'){$('menu').hidden=true;return;}
+  if(!b)return;
+  if(b.dataset.fig)prefs.fig=b.dataset.fig;if(b.dataset.bg)prefs.bg=b.dataset.bg;
+  try{localStorage.setItem('maze-look',JSON.stringify(prefs));}catch(err){}
+  menu();draw();
+};
+$('restart').onclick=()=>start(S.base,S.done);
+window.claude?.hot?.snapshot(()=>({...S,walls:[...S.walls]}));
+const boot=d=>{if(d&&d.walls&&d.base){S={...d,walls:new Set(d.walls)};place();draw();if(S.pos===S.exit)nextLater();}else start(3);};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script>
+</body>
+</html>
