@@ -11,8 +11,11 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;touch-action:manipulation;user-select:none}
 button{font:inherit;color:var(--fg);background:var(--btn);border:0;border-radius:12px;cursor:pointer}
+body.dark{--fg:#f1f1f1;--mut:#b5b5b0;--btn:#2b2b2b;color-scheme:dark}
 button:focus-visible{outline:3px solid #1971c2;outline-offset:2px}
-nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=true]{background:var(--fg);color:#fff}
+nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+#langbtn svg{width:30px;height:20px;display:block;border-radius:3px;box-shadow:0 0 0 1px #8886}
+#langs button{padding:8px;width:90px;font-size:13px;border:3px solid transparent}#langs svg{width:45px;height:30px;display:block;margin:0 auto 4px;box-shadow:0 0 0 1px #8886}
 #info{color:var(--mut);font-size:14px;text-align:center;min-height:18px}
 #actions{display:flex;gap:28px}
 .round{width:76px;height:76px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;line-height:1.15;padding:4px}
@@ -22,14 +25,14 @@ nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=tru
 #pad{display:grid;grid-template-columns:repeat(3,72px);grid-auto-rows:56px;gap:8px}
 #pad button{font-size:28px;background:#a9dcf5;color:#0b3550}
 #up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
-#menu{position:fixed;inset:0;z-index:3;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}
-#menu[hidden],#bubble[hidden]{display:none}
-.sheet{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+#menu,#langmenu{position:fixed;inset:0;z-index:3;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}
+#menu[hidden],#langmenu[hidden],#bubble[hidden]{display:none}
+.sheet{--fg:#1c1c1c;--btn:#eeece6;color:#1c1c1c;background:#fff;border-radius:18px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #figs button{width:90px;padding:6px 4px;font-size:13px;border:3px solid transparent}
 #figs svg{width:60px;height:60px;display:block;margin:auto}
 #colors button{width:44px;height:44px;border-radius:50%;border:2px solid #bbb}
-#menu button[aria-pressed=true]{border:3px solid #1c1c1c}
+#menu button[aria-pressed=true],#langmenu button[aria-pressed=true]{border:3px solid #1c1c1c}
 #done{padding:10px;background:#a9dcf5}
 #bubble{position:fixed;z-index:2;max-width:220px;width:max-content;padding:10px 14px;background:#fff;color:#111;border:2.5px solid #111;border-radius:22px;font-weight:700;font-size:15px;text-align:center;pointer-events:none}
 #bubble i{position:absolute;width:14px;height:14px;background:#fff;border:solid #111;border-width:0 2.5px 2.5px 0;bottom:-9px;margin-left:-7px;transform:rotate(45deg)}
@@ -41,16 +44,17 @@ nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=tru
 </style>
 </head>
 <body>
-<nav id="levels"><button data-n="3">3×3</button><button data-n="5">5×5</button><button data-n="9">9×9</button><button id="look">🎨 Вигляд</button></nav>
+<nav id="levels"><button data-n="3">3×3</button><button data-n="5">5×5</button><button data-n="9">9×9</button><button id="look">🎨</button><button id="langbtn"></button></nav>
 <div id="info" aria-live="polite"></div>
-<div id="actions"><button class="round" id="power">Супер&shy;сила</button><button class="round" id="restart">Новий лабіринт</button></div>
+<div id="actions"><button class="round" id="power"></button><button class="round" id="restart"></button></div>
 <div id="wrap"><svg id="board" role="img" aria-label="Лабіринт"><defs id="defs"></defs><g id="maze"></g>
 <g id="cat"><ellipse id="shadow" cy=".34" rx=".28" ry=".06" fill="#000" opacity=".2"/><g id="body"><g id="flip"></g></g></g></svg></div>
 <div id="pad">
 <button id="up" aria-label="Вгору">▲</button><button id="left" aria-label="Ліворуч">◀</button><button id="down" aria-label="Вниз">▼</button><button id="right" aria-label="Праворуч">▶</button>
 </div>
 <div id="bubble" role="status" hidden><span id="say"></span><i id="tip"></i></div>
-<div id="menu" hidden><div class="sheet" role="dialog" aria-label="Вигляд"><b>Фігурка (і скін лабіринту)</b><div class="row" id="figs"></div><b>Колір фону</b><div class="row" id="colors"></div><button id="done">Готово</button></div></div>
+<div id="menu" hidden><div class="sheet" role="dialog"><b id="hfig"></b><div class="row" id="figs"></div><b id="hbg"></b><div class="row" id="colors"></div><button id="done"></button></div></div>
+<div id="langmenu" hidden><div class="sheet" role="dialog"><b id="hlang"></b><div class="row" id="langs"></div></div></div>
 <script>
 // Клітинки 0..n*n-1. Стіна = ключ "a-b" між сусідніми клітинками.
 const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
@@ -179,16 +183,50 @@ const planks=R(0,0,1,1,'#d9ac72')+R(0,.25,1,.25,'#cf9f63')+R(0,.75,1,.25,'#e0b67
   L('M.45 .1 Q.6 .14 .8 .1 M.1 .37 H.45 M.6 .63 Q.75 .59 .9 .63 M.35 .88 H.7','#b98a52',.009);
 
 const FIGS={
-  cat:{name:'Киця',acc:'кицю',art:catArt,goal:bowl,goalName:'мисочки',floor:planks,wall:logWall,super:'Супер киця! Мяу!',tired:'Киця втомилася. Мр-р-р'},
-  mouse:{name:'Мишка',acc:'мишку',art:mouseArt,goal:mouseHole,goalName:'нірки',floor:cobble,wall:brickWall,super:'Супер мишка! Пі-пі!',tired:'Мишка втомилася. Пі-і-і'},
-  frog:{name:'Жабка',acc:'жабку',art:frogArt,goal:pond,goalName:'калюжки',floor:sand,wall:bushWall,super:'Супер жабка! Ква!',tired:'Жабка втомилася. Ква-а-а'},
+  cat:{art:catArt,goal:bowl,floor:planks,wall:logWall},
+  mouse:{art:mouseArt,goal:mouseHole,floor:cobble,wall:brickWall},
+  frog:{art:frogArt,goal:pond,floor:sand,wall:bushWall},
 };
-const COLORS={'Білий':'#ffffff','Кремовий':'#fff4dc','Блакитний':'#e3f2fd','М’ятний':'#e4f6e8','Рожевий':'#fde8ef'};
+const COLORS=['#ffffff','#fff4dc','#e3f2fd','#e4f6e8','#fde8ef','#000000'];
+// ── Мови інтерфейсу
+const FLAGS={
+  uk:'<rect width="30" height="10" fill="#0057b7"/><rect y="10" width="30" height="10" fill="#ffd700"/>',
+  en:'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6.5"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="4"/>',
+  sv:'<rect width="30" height="20" fill="#006aa7"/><path d="M11 0V20M0 10H30" stroke="#fecc00" stroke-width="4"/>',
+};
+const flagSvg=l=>`<svg viewBox="0 0 30 20" aria-hidden="true">${FLAGS[l]}</svg>`;
+const T={
+  uk:{lang:'Українська',title:'Живий лабіринт',board:'Лабіринт',look:'Вигляд',figure:'Фігурка (і скін лабіринту)',bg:'Колір фону',language:'Мова',done:'Готово',
+    jump:'Великий<br>стрибок',restart:'Новий<br>лабіринт',up:'Вгору',down:'Вниз',left:'Ліворуч',right:'Праворуч',
+    win:m=>`Перемога! Ходів: ${m}. Наступна гра…`,bonus:n=>`Бонус ${n}×${n}! `,game:(a,b)=>`Гра ${a} з ${b}. `,moves:m=>`Ходів: ${m}. `,
+    hint:'Куди стрибати? Обери напрямок.',scared:'Ні, я боюсь. Я впаду',
+    colors:['Білий','Кремовий','Блакитний','М’ятний','Рожевий','Чорний'],
+    figs:{cat:['Киця','Доведіть кицю до мисочки.','Супер киця! Мяу!','Киця втомилася. Мр-р-р'],
+      mouse:['Мишка','Доведіть мишку до нірки.','Супер мишка! Пі-пі!','Мишка втомилася. Пі-і-і'],
+      frog:['Жабка','Доведіть жабку до калюжки.','Супер жабка! Ква!','Жабка втомилася. Ква-а-а']}},
+  en:{lang:'English',title:'Live Labyrinth',board:'Maze',look:'Appearance',figure:'Character (and maze skin)',bg:'Background colour',language:'Language',done:'Done',
+    jump:'Big<br>jump',restart:'New<br>maze',up:'Up',down:'Down',left:'Left',right:'Right',
+    win:m=>`You win! Moves: ${m}. Next game…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Game ${a} of ${b}. `,moves:m=>`Moves: ${m}. `,
+    hint:'Where to jump? Pick a direction.',scared:'No, I’m scared. I’ll fall',
+    colors:['White','Cream','Light blue','Mint','Pink','Black'],
+    figs:{cat:['Cat','Guide the cat to the bowl.','Super cat! Meow!','The cat is tired. Purr…'],
+      mouse:['Mouse','Guide the mouse to its hole.','Super mouse! Squeak!','The mouse is tired. Squeee…'],
+      frog:['Frog','Guide the frog to the puddle.','Super frog! Ribbit!','The frog is tired. Ribbi-i-it…']}},
+  sv:{lang:'Svenska',title:'Levande labyrinten',board:'Labyrint',look:'Utseende',figure:'Figur (och labyrintens stil)',bg:'Bakgrundsfärg',language:'Språk',done:'Klar',
+    jump:'Stora<br>hoppet',restart:'Ny<br>labyrint',up:'Upp',down:'Ner',left:'Vänster',right:'Höger',
+    win:m=>`Du vann! Drag: ${m}. Nästa spel…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Spel ${a} av ${b}. `,moves:m=>`Drag: ${m}. `,
+    hint:'Vart ska jag hoppa? Välj riktning.',scared:'Nej, jag är rädd. Jag ramlar',
+    colors:['Vit','Gräddvit','Ljusblå','Mint','Rosa','Svart'],
+    figs:{cat:['Katten','Led katten till matskålen.','Superkatt! Mjau!','Katten är trött. Mrrr…'],
+      mouse:['Musen','Led musen till hålet.','Supermus! Pip pip!','Musen är trött. Piiip…'],
+      frog:['Grodan','Led grodan till vattenpölen.','Supergroda! Kvack!','Grodan är trött. Kva-a-ack…']}},
+};
 const BLOCK={3:.6,5:.45,9:.6},ZONE=3,SERIES={3:4,5:5},NEXT={3:5,5:9};
 const $=id=>document.getElementById(id);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let prefs={fig:'cat',bg:'#ffffff'},face=1;
-try{const p=JSON.parse(localStorage.getItem('maze-look'));if(p&&FIGS[p.fig]&&Object.values(COLORS).includes(p.bg))prefs=p;}catch(e){}
+const device=(navigator.language||'').slice(0,2);
+let prefs={fig:'cat',bg:'#ffffff',lang:T[device]?device:'en'},face=1;
+try{const p=JSON.parse(localStorage.getItem('maze-look'));if(p){if(FIGS[p.fig])prefs.fig=p.fig;if(COLORS.includes(p.bg))prefs.bg=p.bg;if(T[p.lang])prefs.lang=p.lang;}}catch(e){}
 let S,at={x:0,y:0},anim=0,timer=0,hush=0;
 const sizeFor=(base,done)=>SERIES[base]&&done%SERIES[base]===SERIES[base]-1?NEXT[base]:base;
 // base — обраний рівень, done — скільки ігор на ньому вже пройдено
@@ -200,7 +238,16 @@ function bubble(){const b=$('bubble');if(b.hidden)return;
   b.classList.toggle('below',below);b.style.left=left+'px';
   b.style.top=(below?m.d*(at.y+.95)+m.f+14:top-h-12)+'px';
   $('tip').style.left=Math.max(16,Math.min(w-16,px-left))+'px';}
-function say(text){clearTimeout(hush);$('say').textContent=text;$('bubble').hidden=false;bubble();hush=setTimeout(unsay,2200);}
+function say(text,ms=2200){clearTimeout(hush);$('say').textContent=text;$('bubble').hidden=false;bubble();hush=setTimeout(unsay,ms);}
+const t=()=>T[prefs.lang],fig=()=>t().figs[prefs.fig];
+function localize(){const l=t();document.documentElement.lang=prefs.lang;document.title=l.title;
+  $('power').innerHTML=l.jump;$('restart').innerHTML=l.restart;$('board').setAttribute('aria-label',l.board);
+  $('look').setAttribute('aria-label',l.look);$('langbtn').innerHTML=flagSvg(prefs.lang);$('langbtn').setAttribute('aria-label',l.language);
+  $('hfig').textContent=l.figure;$('hbg').textContent=l.bg;$('hlang').textContent=l.language;$('done').textContent=l.done;
+  for(const id of ['up','down','left','right'])$(id).setAttribute('aria-label',l[id]);
+  const dark=prefs.bg==='#000000';document.body.classList.toggle('dark',dark);
+  window.Android?.setColor(prefs.bg,dark);}
+const save=()=>{try{localStorage.setItem('maze-look',JSON.stringify(prefs));}catch(e){}};
 function unsay(){clearTimeout(hush);$('bubble').hidden=true;}
 const nearExit=()=>Math.abs(S.pos%S.n-S.exit%S.n)+Math.abs(Math.floor(S.pos/S.n)-Math.floor(S.exit/S.n))<=ZONE;
 function cat(x,y,lift,sx,sy,look,dive=0){at={x,y};
@@ -237,8 +284,9 @@ function draw(){
   $('board').setAttribute('viewBox',`-.14 -.14 ${n+.28} ${n+.28}`);
   document.body.style.setProperty('--bg',prefs.bg);
   $('power').style.display=n===9?'':'none';
-  $('info').textContent=won?`Перемога! Ходів: ${S.moves}. Наступна гра…`:
-    (SERIES[S.base]?(n!==S.base?`Бонус ${n}×${n}! `:`Гра ${S.done%SERIES[S.base]+1} з ${SERIES[S.base]}. `):'')+`Ходів: ${S.moves}. `+(armed?'Оберіть напрямок стрибка.':`Доведіть ${f.acc} до ${f.goalName}.`);
+  localize();
+  $('info').textContent=won?t().win(S.moves):
+    (SERIES[S.base]?(n!==S.base?t().bonus(n):t().game(S.done%SERIES[S.base]+1,SERIES[S.base])):'')+t().moves(S.moves)+(armed?t().hint:fig()[1]);
   for(const b of $('levels').querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===S.base);
 }
 function move(dx,dy){
@@ -253,25 +301,25 @@ function move(dx,dy){
   if(to===exit){S.armed=false;nextLater();}
   else{S.change=mutate(n,walls,to,exit,S.last,BLOCK[n]);if(S.change)S.last=S.change.key;}
   if(navigator.vibrate)try{navigator.vibrate(jump?40:15)}catch(e){}
-  draw();walk(jump);if(scared)say('Ні, я боюсь. Я впаду');
+  draw();walk(jump);if(scared)say(t().scared);
 }
 const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 for(const id in DIR)$(id).onclick=()=>move(...DIR[id]);
-addEventListener('keydown',e=>{const d=DIR[e.key.replace('Arrow','').toLowerCase()];if(d&&$('menu').hidden){e.preventDefault();move(...d);}});
+addEventListener('keydown',e=>{const d=DIR[e.key.replace('Arrow','').toLowerCase()];if(d&&$('menu').hidden&&$('langmenu').hidden){e.preventDefault();move(...d);}});
 for(const b of $('levels').querySelectorAll('[data-n]'))b.onclick=()=>start(+b.dataset.n);
 $('power').onclick=()=>{
   if(S.n!==9||S.pos===S.exit)return;
   if(S.armed){S.armed=false;unsay();}
-  else if(S.used)say(FIGS[prefs.fig].tired);
-  else if(nearExit())say('Ні, я боюсь. Я впаду');
-  else{S.armed=true;say(FIGS[prefs.fig].super);}
+  else if(S.used)say(fig()[3]);
+  else if(nearExit())say(t().scared);
+  else{S.armed=true;say(fig()[2]+' '+t().hint,5000);}
   draw();
 };
 addEventListener('resize',bubble);
 // меню вигляду
 function menu(){
-  $('figs').innerHTML=Object.entries(FIGS).map(([id,f])=>`<button data-fig="${id}" aria-pressed="${id===prefs.fig}"><svg viewBox="-.5 -.5 1 1">${f.art}</svg>${f.name}</button>`).join('');
-  $('colors').innerHTML=Object.entries(COLORS).map(([name,c])=>`<button data-bg="${c}" aria-label="${name}" aria-pressed="${c===prefs.bg}" style="background:${c}"></button>`).join('');
+  $('figs').innerHTML=Object.entries(FIGS).map(([id,f])=>`<button data-fig="${id}" aria-pressed="${id===prefs.fig}"><svg viewBox="-.5 -.5 1 1">${f.art}</svg>${t().figs[id][0]}</button>`).join('');
+  $('colors').innerHTML=COLORS.map((c,i)=>`<button data-bg="${c}" aria-label="${t().colors[i]}" aria-pressed="${c===prefs.bg}" style="background:${c}"></button>`).join('');
 }
 $('look').onclick=()=>{unsay();menu();$('menu').hidden=false;};
 $('menu').onclick=e=>{
@@ -279,9 +327,14 @@ $('menu').onclick=e=>{
   if(e.target===$('menu')||b?.id==='done'){$('menu').hidden=true;return;}
   if(!b)return;
   if(b.dataset.fig)prefs.fig=b.dataset.fig;if(b.dataset.bg)prefs.bg=b.dataset.bg;
-  try{localStorage.setItem('maze-look',JSON.stringify(prefs));}catch(err){}
-  menu();draw();
+  save();menu();draw();
 };
+$('langbtn').onclick=()=>{unsay();
+  $('langs').innerHTML=Object.keys(T).map(l=>`<button data-lang="${l}" aria-pressed="${l===prefs.lang}">${flagSvg(l)}${T[l].lang}</button>`).join('');
+  $('langmenu').hidden=false;};
+$('langmenu').onclick=e=>{const b=e.target.closest('button');
+  if(b){prefs.lang=b.dataset.lang;save();draw();}
+  if(b||e.target===$('langmenu'))$('langmenu').hidden=true;};
 $('restart').onclick=()=>start(S.base,S.done);
 window.claude?.hot?.snapshot(()=>({...S,walls:[...S.walls]}));
 const boot=d=>{if(d&&d.walls&&d.base){S={...d,walls:new Set(d.walls)};place();draw();if(S.pos===S.exit)nextLater();}else start(3);};
