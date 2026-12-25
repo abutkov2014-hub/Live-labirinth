@@ -13,7 +13,11 @@ body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;heigh
 button{font:inherit;color:var(--fg);background:var(--btn);border:0;border-radius:12px;cursor:pointer}
 body.dark{--fg:#f1f1f1;--mut:#b5b5b0;--btn:#2b2b2b;color-scheme:dark}
 button:focus-visible{outline:3px solid #1971c2;outline-offset:2px}
-nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+nav{display:flex;gap:6px}nav button{padding:8px 12px}
+#chessbtn{display:flex;align-items:center}#chessbtn svg{width:24px;height:24px;border-radius:3px;box-shadow:0 0 0 1px #777}
+#chessbtn[aria-pressed=true]{outline:3px solid #d4af37}
+#chess{display:none;width:100%;height:100%;max-width:520px;touch-action:manipulation;cursor:pointer}
+.chessmode #chess{display:block}.chessmode #board,.chessmode #pad{display:none}nav button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 #settings{display:flex;align-items:center}#settings>svg{width:44px;height:26px;display:block}
 #langs button{padding:8px;width:90px;font-size:13px;border:3px solid transparent}#langs svg{width:45px;height:30px;display:block;margin:0 auto 4px;box-shadow:0 0 0 1px #8886}
 #info{color:var(--mut);font-size:14px;text-align:center;min-height:18px}
@@ -46,11 +50,12 @@ nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=tru
 </style>
 </head>
 <body>
-<nav id="levels"><button data-n="3">3×3</button><button data-n="5">5×5</button><button data-n="9">9×9</button><button id="settings"><svg viewBox="0 0 40 24" aria-hidden="true"><svg x="0" width="12" height="24" viewBox="0 0 12 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><path d="M23 3L17 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><svg id="halfflag" x="28" y="4" width="12" height="16" viewBox="15 0 15 20" preserveAspectRatio="none"></svg></svg></button></nav>
+<nav id="levels"><button data-n="3">3×3</button><button data-n="5">5×5</button><button data-n="9">9×9</button><button id="chessbtn" aria-pressed="false"><svg viewBox="0 0 4 4" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="#ece7de"/><rect x="0" y="1" width="1" height="1" fill="#3d4a46"/><rect x="0" y="2" width="1" height="1" fill="#ece7de"/><rect x="0" y="3" width="1" height="1" fill="#3d4a46"/><rect x="1" y="0" width="1" height="1" fill="#3d4a46"/><rect x="1" y="1" width="1" height="1" fill="#ece7de"/><rect x="1" y="2" width="1" height="1" fill="#3d4a46"/><rect x="1" y="3" width="1" height="1" fill="#ece7de"/><rect x="2" y="0" width="1" height="1" fill="#ece7de"/><rect x="2" y="1" width="1" height="1" fill="#3d4a46"/><rect x="2" y="2" width="1" height="1" fill="#ece7de"/><rect x="2" y="3" width="1" height="1" fill="#3d4a46"/><rect x="3" y="0" width="1" height="1" fill="#3d4a46"/><rect x="3" y="1" width="1" height="1" fill="#ece7de"/><rect x="3" y="2" width="1" height="1" fill="#3d4a46"/><rect x="3" y="3" width="1" height="1" fill="#ece7de"/></svg></button><button id="settings"><svg viewBox="0 0 40 24" aria-hidden="true"><svg x="0" width="12" height="24" viewBox="0 0 12 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><path d="M23 3L17 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><svg id="halfflag" x="28" y="4" width="12" height="16" viewBox="15 0 15 20" preserveAspectRatio="none"></svg></svg></button></nav>
 <div id="info" aria-live="polite"></div>
 <div id="actions"><button class="round" id="power"></button><button class="round" id="restart"></button></div>
 <div id="wrap"><svg id="board" role="img" aria-label="Лабіринт"><defs id="defs"></defs><g id="maze"></g>
-<g id="cat"><ellipse id="shadow" cy=".34" rx=".28" ry=".06" fill="#000" opacity=".2"/><g id="body"><g id="flip"></g></g></g></svg></div>
+<g id="cat"><ellipse id="shadow" cy=".34" rx=".28" ry=".06" fill="#000" opacity=".2"/><g id="body"><g id="flip"></g></g></g></svg>
+<svg id="chess" viewBox="-.06 -.06 8.12 8.12" role="img"><g id="cboard"></g><g id="cmarks"></g><g id="cpieces"></g></svg></div>
 <div id="pad">
 <button id="up" aria-label="Вгору">▲</button><button id="left" aria-label="Ліворуч">◀</button><button id="down" aria-label="Вниз">▼</button><button id="right" aria-label="Праворуч">▶</button>
 </div>
@@ -204,7 +209,7 @@ const FLAGS={
 };
 const flagSvg=l=>`<svg viewBox="0 0 30 20" aria-hidden="true">${FLAGS[l]}</svg>`;
 const T={
-  uk:{lang:'Українська',settings:'Налаштування',sound:'Звук',vol:'Загальна гучність',music:'Музика',sfx:'Звукові ефекти',mute:'🔇 Вимкнути звук',unmute:'🔊 Увімкнути звук',title:'Живий лабіринт',board:'Лабіринт',look:'Вигляд',figure:'Фігурка (і скін лабіринту)',bg:'Колір фону',language:'Мова',done:'Готово',
+  uk:{chess:{name:'Кінь проти тур',restart:'Нова<br>партія',start:'Натисніть на коня. Мета — остання лінія.',pick:'Оберіть, куди стрибати.',wait:'Хід тур…',check:'Коня під ударом! Тікайте.',win:'Перемога! Кінь дійшов до останньої лінії.',lose:'Коня збито. Спробуйте ще раз.'},lang:'Українська',settings:'Налаштування',sound:'Звук',vol:'Загальна гучність',music:'Музика',sfx:'Звукові ефекти',mute:'🔇 Вимкнути звук',unmute:'🔊 Увімкнути звук',title:'Живий лабіринт',board:'Лабіринт',look:'Вигляд',figure:'Фігурка (і скін лабіринту)',bg:'Колір фону',language:'Мова',done:'Готово',
     jump:'Великий<br>стрибок',restart:'Новий<br>лабіринт',up:'Вгору',down:'Вниз',left:'Ліворуч',right:'Праворуч',
     win:m=>`Перемога! Ходів: ${m}. Наступна гра…`,bonus:n=>`Бонус ${n}×${n}! `,game:(a,b)=>`Гра ${a} з ${b}. `,moves:m=>`Ходів: ${m}. `,
     hint:'Куди стрибати? Обери напрямок.',scared:'Ні, я боюсь. Я впаду',
@@ -212,7 +217,7 @@ const T={
     figs:{cat:['Киця','Доведіть кицю до мисочки.','Супер киця! Мяу!','Киця втомилася. Мр-р-р'],
       mouse:['Мишка','Доведіть мишку до нірки.','Супер мишка! Пі-пі!','Мишка втомилася. Пі-і-і'],
       frog:['Жабка','Доведіть жабку до калюжки.','Супер жабка! Ква!','Жабка втомилася. Ква-а-а']}},
-  en:{lang:'English',settings:'Settings',sound:'Sound',vol:'Master volume',music:'Music',sfx:'Sound effects',mute:'🔇 Turn sound off',unmute:'🔊 Turn sound on',title:'Live Labyrinth',board:'Maze',look:'Appearance',figure:'Character (and maze skin)',bg:'Background colour',language:'Language',done:'Done',
+  en:{chess:{name:'Knight vs rooks',restart:'New<br>game',start:'Tap the knight. Reach the last rank.',pick:'Choose where to jump.',wait:'Rooks’ turn…',check:'Your knight is attacked! Get away.',win:'You win! The knight reached the last rank.',lose:'The knight is down. Try again.'},lang:'English',settings:'Settings',sound:'Sound',vol:'Master volume',music:'Music',sfx:'Sound effects',mute:'🔇 Turn sound off',unmute:'🔊 Turn sound on',title:'Live Labyrinth',board:'Maze',look:'Appearance',figure:'Character (and maze skin)',bg:'Background colour',language:'Language',done:'Done',
     jump:'Big<br>jump',restart:'New<br>maze',up:'Up',down:'Down',left:'Left',right:'Right',
     win:m=>`You win! Moves: ${m}. Next game…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Game ${a} of ${b}. `,moves:m=>`Moves: ${m}. `,
     hint:'Where to jump? Pick a direction.',scared:'No, I’m scared. I’ll fall',
@@ -220,7 +225,7 @@ const T={
     figs:{cat:['Cat','Guide the cat to the bowl.','Super cat! Meow!','The cat is tired. Purr…'],
       mouse:['Mouse','Guide the mouse to its hole.','Super mouse! Squeak!','The mouse is tired. Squeee…'],
       frog:['Frog','Guide the frog to the puddle.','Super frog! Ribbit!','The frog is tired. Ribbi-i-it…']}},
-  sv:{lang:'Svenska',settings:'Inställningar',sound:'Ljud',vol:'Huvudvolym',music:'Musik',sfx:'Ljudeffekter',mute:'🔇 Stäng av ljudet',unmute:'🔊 Sätt på ljudet',title:'Levande labyrinten',board:'Labyrint',look:'Utseende',figure:'Figur (och labyrintens stil)',bg:'Bakgrundsfärg',language:'Språk',done:'Klar',
+  sv:{chess:{name:'Springaren mot tornen',restart:'Nytt<br>parti',start:'Tryck på springaren. Nå sista raden.',pick:'Välj vart du vill hoppa.',wait:'Tornens drag…',check:'Springaren är hotad! Fly.',win:'Du vann! Springaren nådde sista raden.',lose:'Springaren föll. Försök igen.'},lang:'Svenska',settings:'Inställningar',sound:'Ljud',vol:'Huvudvolym',music:'Musik',sfx:'Ljudeffekter',mute:'🔇 Stäng av ljudet',unmute:'🔊 Sätt på ljudet',title:'Levande labyrinten',board:'Labyrint',look:'Utseende',figure:'Figur (och labyrintens stil)',bg:'Bakgrundsfärg',language:'Språk',done:'Klar',
     jump:'Stora<br>hoppet',restart:'Ny<br>labyrint',up:'Upp',down:'Ner',left:'Vänster',right:'Höger',
     win:m=>`Du vann! Drag: ${m}. Nästa spel…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Spel ${a} av ${b}. `,moves:m=>`Drag: ${m}. `,
     hint:'Vart ska jag hoppa? Välj riktning.',scared:'Nej, jag är rädd. Jag ramlar',
@@ -257,15 +262,15 @@ function hiss(at,dur,vol,freq,type='lowpass',end){
   f.frequency.setValueAtTime(freq,at);if(end)f.frequency.exponentialRampToValueAtTime(end,at+dur);
   g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);s.connect(f);f.connect(g);g.connect(sfxBus);s.start(at);s.stop(at+dur);
 }
-// «Ой ходить сон» — українська народна колискова, фортепіанна обробка (ля мінор).
-// Фраза: мелодія [нота MIDI, тривалість у вісімках] та акорд лівої руки.
+// «Ой ходить сон» — українська народна колискова, багатоголоса обробка для фортепіано:
+// мелодія, другий голос, бас і перебір акордів. Пари [нота MIDI, тривалість у вісімках].
 const PHRASES=[
-  [[[64,2],[69,2],[71,2],[72,4],[72,2]],[45,52,57,60]],           // ой ходить сон
-  [[[72,2],[71,2],[69,2],[71,4],[64,2]],[40,52,56,59]],           // коло вікон
-  [[[69,2],[72,2],[71,2],[69,4],[69,2]],[38,50,57,65]],           // а дрімота
-  [[[71,2],[68,2],[69,4],[0,2]],[40,52,56,45]],                   // коло плота
+  {top:[[64,2],[64,2],[62,2],[64,4]],         alt:[[60,4],[59,2],[60,4]], bass:[[45,6],[45,4]], arp:[57,60,64,60,57,60,64,60,57,60]},
+  {top:[[64,2],[62,2],[60,2],[59,4]],         alt:[[60,2],[57,4],[56,4]], bass:[[41,6],[40,4]], arp:[57,60,65,60,57,60,56,59,64,59]},
+  {top:[[60,2],[62,2],[60,2],[59,4]],         alt:[[57,4],[55,2],[55,4]], bass:[[45,4],[43,6]], arp:[57,60,64,60,55,59,62,59,55,59]},
+  {top:[[57,2],[55,2],[57,2],[57,4]],         alt:[[53,2],[52,4],[52,4]], bass:[[38,4],[40,2],[45,4]], arp:[53,57,62,57,56,59,52,57,60,64]},
 ];
-const EIGHTH=.36,hz=m=>440*2**((m-69)/12);
+const EIGHTH=.34,hz=m=>440*2**((m-69)/12);
 // клавіша фортепіано: гармоніки, вищі згасають швидше, і тихий удар молоточка
 function piano(m,at,dur,vol){
   const f=hz(m),ring=Math.max(dur,.5)+.9;
@@ -273,16 +278,18 @@ function piano(m,at,dur,vol){
     tone(musicBus,'sine',f*k*Math.sqrt(1+.0004*k*k),at,ring/(1+i*.45),vol*a,{attack:.006});});
   tone(musicBus,'triangle',f*1.002,at,ring*.8,vol*.2,{attack:.006});
 }
+function voice(notes,start,shift,vol){let at=start;for(const [m,len] of notes){piano(m+shift,at,len*EIGHTH,vol);at+=len*EIGHTH;}return at;}
+let verse=0;
 function schedule(){
   if(!AC||AC.state!=='running')return;
   if(noteAt<AC.currentTime)noteAt=AC.currentTime+.05;
   while(noteAt<AC.currentTime+.6){
-    const [notes,chord]=PHRASES[noteI];let at=noteAt;
-    for(const [m,len] of notes){if(m)piano(m,at,len*EIGHTH,.22);at+=len*EIGHTH;}
-    const total=at-noteAt;
-    chord.forEach((m,i)=>piano(m,noteAt+i*total/4,total/4,.09));
-    noteAt=at;noteI=(noteI+1)%PHRASES.length;
-    if(!noteI)noteAt+=EIGHTH*4;
+    const p=PHRASES[noteI],end=voice(p.top,noteAt,12,.17);
+    voice(p.alt,noteAt,0,.09);voice(p.bass,noteAt,0,.11);
+    p.arp.forEach((m,i)=>piano(m,noteAt+i*EIGHTH,EIGHTH,.035));
+    if(verse%2)voice(p.top,noteAt,24,.04); // другий куплет — з верхнім підголоском
+    noteAt=end;noteI=(noteI+1)%PHRASES.length;
+    if(!noteI){noteAt+=EIGHTH*3;verse++;}
   }
 }
 const live=()=>AC&&AC.state==='running'&&!prefs.mute;
@@ -301,6 +308,175 @@ function winSound(fig){if(!live())return;const t=AC.currentTime+.02;
 function appPause(p){if(!AC)return;p?AC.suspend():AC.resume();}
 document.addEventListener('visibilitychange',()=>appPause(document.hidden));
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,audioInit,true);
+// ── Кінь проти тур: правила. Клітинка = ряд*8+стовпець, ряд 0 — остання лінія (мета коня)
+const rowOf=s=>s>>3,colOf=s=>s&7;
+const JUMPS=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+const knightMoves=s=>JUMPS.map(([dr,dc])=>[rowOf(s)+dr,colOf(s)+dc]).filter(([r,c])=>r>=0&&r<8&&c>=0&&c<8).map(([r,c])=>r*8+c);
+// яка тура б'є клітинку sq (блокують лише фігури з blocks); -1 — жодна
+function attacker(rooks,sq,blocks=rooks){
+  return rooks.findIndex(t=>{if(t===sq||(rowOf(t)!==rowOf(sq)&&colOf(t)!==colOf(sq)))return false;
+    const step=rowOf(t)===rowOf(sq)?Math.sign(sq-t):8*Math.sign(sq-t);
+    for(let x=t+step;x!==sq;x+=step)if(blocks.includes(x))return false;return true;});
+}
+function rookMoves(rooks,i,knight){
+  const out=[],from=rooks[i];
+  for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])for(let r=rowOf(from)+dr,c=colOf(from)+dc;r>=0&&r<8&&c>=0&&c<8;r+=dr,c+=dc){
+    const s=r*8+c;if(s===knight||rooks.includes(s))break;out.push(s);}
+  return out;
+}
+// куди кінь може стрибнути без загрози
+const safeJumps=(knight,rooks)=>knightMoves(knight).filter(m=>attacker(rooks.filter(t=>t!==m),m)<0);
+// скільки стрибків до останньої лінії, якби тури стояли на місці (99 — шлях перекрито)
+function distToGoal(knight,rooks){
+  const seen=new Set([knight]);let q=[knight];
+  for(let d=0;q.length;d++){const nx=[];
+    for(const s of q){if(rowOf(s)===0)return d;
+      for(const m of knightMoves(s))if(!seen.has(m)&&!rooks.includes(m)&&attacker(rooks,m)<0){seen.add(m);nx.push(m);}}
+    q=nx;}
+  return 99;
+}
+// Хід тур. skill — частка «розумних» ходів, решта випадкові (інакше перемогти неможливо)
+function rookAI(rooks,knight,skill,rnd=Math.random){
+  const all=[];
+  rooks.forEach((from,i)=>{for(const to of rookMoves(rooks,i,knight)){
+    const next=rooks.slice();next[i]=to;
+    // туру, яку кінь міг би безкарно збити, не підставляємо
+    const hanging=knightMoves(knight).some(m=>next.includes(m)&&attacker(next.filter(t=>t!==m),m)<0);
+    all.push({i,from,to,next,hanging});}});
+  let c=all.filter(m=>!m.hanging);if(!c.length)c=all;
+  if(!c.length)return null;
+  if(rnd()>=skill)return c[Math.floor(rnd()*c.length)];
+  let best,score=-1e9;
+  for(const m of c){const d=Math.min(distToGoal(knight,m.next),12);
+    const s=d*2-safeJumps(knight,m.next).length*1.5+(attacker(m.next,knight)>=0?1:0)+rnd()*2;
+    if(s>score){score=s;best=m;}}
+  return best;
+}
+function newBoard(n,rnd=Math.random){
+  for(;;){const knight=56+Math.floor(rnd()*8),rooks=[];
+    while(rooks.length<n){const s=Math.floor(rnd()*32);
+      if(!rooks.some(t=>rowOf(t)===rowOf(s)||colOf(t)===colOf(s)))rooks.push(s);}
+    if(attacker(rooks,knight)<0&&safeJumps(knight,rooks).length>=2)return {knight,rooks};}
+}
+// ── Шахова гра: вигляд, анімації, звуки
+const ROOKS=2,SKILL=.5;
+let chessOn=false,C=null,gen=0;
+const P2=(s)=>({x:colOf(s),y:rowOf(s)});
+const rect=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const horse=`<g stroke="#4a4a4a" stroke-width=".025" stroke-linejoin="round">`+
+  P('M-.2 .24 C-.22 .06 -.1 -.02 .02 -.08 L-.12 -.04 C-.2 .04 -.3 0 -.3 -.08 L-.14 -.26 L-.08 -.38 L-.02 -.3 L.05 -.41 L.09 -.29 C.24 -.2 .28 .04 .22 .24Z','#d9d9d9')+
+  L('M.09 -.27 C.19 -.17 .22 0 .19 .16','#9b9b9b',.045)+E(-.05,-.19,.025,.03,'#222','stroke="none"')+E(-.26,-.06,.014,.014,'#444','stroke="none"')+
+  rect(-.27,.24,.54,.08,'#cfcfcf','rx=".02"')+rect(-.32,.31,.64,.09,'#bdbdbd','rx=".03"')+`</g>`;
+const tower=`<g stroke="#222" stroke-width=".022" stroke-linejoin="round">`+
+  P('M-.26 .34 L-.21 -.18 L-.28 -.18 L-.28 -.4 L-.17 -.4 L-.17 -.3 L-.06 -.3 L-.06 -.4 L.06 -.4 L.06 -.3 L.17 -.3 L.17 -.4 L.28 -.4 L.28 -.18 L.21 -.18 L.26 .34Z','#4d5054')+
+  rect(-.33,.32,.66,.09,'#3c3f43','rx=".02"')+`</g>`+
+  L('M-.21 -.18 H.21 M-.22 -.01 H.22 M-.24 .17 H.24 M-.05 -.18 V-.01 M.09 -.01 V.17 M-.1 .17 V.32','#2a2c2f',.018)+
+  [[-.25,.34,.1,.07],[-.13,.37,.09,.05],[.02,.38,.07,.04],[.2,.35,.11,.07],[.3,.39,.05,.04],[-.19,.25,.04,.06],[.22,.24,.035,.07]].map(([x,y,a,b])=>E(x,y,a,b,'#2f5d34')).join('')+
+  [[-.27,.31],[.19,.31],[-.11,.36],[.25,.37]].map(([x,y])=>E(x,y,.025,.018,'#457a45')).join('');
+// троль дивиться праворуч; дубина обертається навколо плеча
+const troll=`<g stroke="#222" stroke-width=".022" stroke-linejoin="round">`+
+  rect(-.24,.2,.16,.21,'#5a5e62','rx=".04"')+rect(.04,.2,.16,.21,'#5a5e62','rx=".04"')+
+  P('M-.3 .24 C-.4 -.06 -.24 -.24 -.02 -.24 C.22 -.24 .34 -.04 .24 .24 Q-.02 .34 -.3 .24Z','#6b6f73')+
+  P('M-.13 -.23 L-.16 -.42 L-.02 -.34 L.1 -.45 L.19 -.34 L.3 -.36 L.26 -.14 Q.1 -.02 -.1 -.12Z','#777b80')+
+  E(.06,-.25,.03,.025,'#ff5533','stroke="none"')+E(.19,-.25,.03,.025,'#ff5533','stroke="none"')+
+  L('M.03 -.14 H.21','#222',.025)+P('M.06 -.14 L.08 -.19 L.1 -.14Z M.16 -.14 L.18 -.19 L.2 -.14Z','#eee')+
+  E(-.2,-.12,.08,.04,'#2f5d34','stroke="none"')+E(-.1,.26,.09,.035,'#2f5d34','stroke="none"')+
+  `<g class="club">`+P('M.1 -.02 L.3 -.3 C.3 -.52 .56 -.6 .62 -.4 C.66 -.22 .46 -.14 .38 -.22 L.19 .06Z','#7a4a22')+
+  [[.4,-.45],[.55,-.42],[.45,-.27]].map(([x,y])=>E(x,y,.03,.03,'#bbb')).join('')+E(.15,.01,.09,.08,'#6b6f73')+`</g></g>`;
+function board(){
+  const veins=['M0 .7 C.3 .6 .35 .35 .62 .3 S.9 .1 1 .12 M.35 .42 L.5 .66 L.72 .8','M.1 0 C.2 .3 .5 .38 .55 .6 S.8 .85 .82 1 M.5 .5 L.85 .42','M0 .22 C.25 .3 .4 .15 .6 .42 S.82 .66 1 .7 M.2 .26 L.14 .62'];
+  let h='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const dark=(r+c)%2,v=(r*3+c*5)%3,rot=((r*7+c*11)%4)*90;
+    h+=`<g transform="translate(${c} ${r})">`+rect(0,0,1.005,1.005,dark?'#3d4a46':'#ece7de')+
+      E(.3+v*.2,.65-v*.2,.3,.2,dark?'#46544f':'#e2dcd1')+
+      `<g transform="rotate(${rot} .5 .5)">`+L(veins[v],dark?'#8fa39a':'#a9a297',.014,'opacity=".55"')+L(veins[(v+1)%3],dark?'#1f2926':'#fff',.03,'opacity=".35"')+`</g></g>`;}
+  return h+rect(0,0,8,.07,'#d4af37')+rect(0,0,8,8,'none','stroke="#6b5a3a" stroke-width=".08"');
+}
+const put=(el,x,y,extra='')=>el.setAttribute('transform',`translate(${x+.5} ${y+.5}) ${extra}`);
+function tween(ms,step){const g=gen;return new Promise(res=>{let t0;
+  const f=now=>{if(g!==gen)return;t0??=now;const t=calm?1:Math.min(1,(now-t0)/ms);step(t);t<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
+const wait=ms=>{const g=gen;return new Promise(res=>setTimeout(()=>g===gen&&res(),ms));};
+const ease=t=>t*t*(3-2*t);
+function chessRender(){
+  $('cboard').innerHTML=board();$('cmarks').innerHTML='';
+  $('cpieces').innerHTML=C.rooks.map((s,i)=>`<g id="rook${i}"><g class="tw">${tower}</g></g>`).join('')+`<g id="knight"><g>${horse}</g></g>`;
+  C.rooks.forEach((s,i)=>put($('rook'+i),colOf(s),rowOf(s)));put($('knight'),colOf(C.knight),rowOf(C.knight));
+}
+function chessStart(){gen++;const b=newBoard(ROOKS);C={...b,rooks:b.rooks.slice(),alive:b.rooks.map(()=>true),busy:false,sel:false,msg:'start'};chessRender();chessUi();}
+function marks(){
+  if(!C.sel){$('cmarks').innerHTML='';return;}
+  const k=P2(C.knight);
+  $('cmarks').innerHTML=rect(k.x,k.y,1,1,'#ffd43b','opacity=".45"')+knightMoves(C.knight).map(s=>{const {x,y}=P2(s);
+    return rect(x+.05,y+.05,.9,.9,'#4dabf7','opacity=".4" rx=".08"')+E(x+.5,y+.5,.13,.13,'#1971c2','opacity=".85"');}).join('');
+}
+const live2=()=>AC&&AC.state==='running'&&!prefs.mute;
+function hooves(){if(!live2())return;const t=AC.currentTime+.01;
+  for(const d of [0,.11,.36,.46]){tone(sfxBus,'triangle',[d%.36?520:700,260],t+d,.06,.4,{attack:.003});hiss(t+d,.035,.25,2200,'bandpass');}}
+function scrape(){if(!live2())return;const t=AC.currentTime+.01;
+  for(let i=0;i<16;i++)hiss(t+i*.04,.08,.2+Math.random()*.35,380+Math.random()*500);tone(sfxBus,'sawtooth',[62,48],t,.65,.12,{attack:.06,lfo:23,depth:14});}
+function growl(){if(!live2())return;const t=AC.currentTime+.01;
+  tone(sfxBus,'sawtooth',[130,70],t,.8,.35,{attack:.1,lfo:31,depth:45});tone(sfxBus,'square',[88,55],t,.8,.18,{attack:.1,lfo:19,depth:25});
+  for(let i=0;i<12;i++)hiss(t+i*.06,.07,.2,700);}
+function smack(){if(!live2())return;const t=AC.currentTime+.005;tone(sfxBus,'sine',[180,40],t,.35,.9,{attack:.003});hiss(t,.18,.8,1800,'lowpass',200);}
+function brass(f,at,dur,vol,opt){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;lp.connect(sfxBus);tone(lp,'sawtooth',f,at,dur,vol,opt);}
+function fanfare(){if(!live2())return;const t=AC.currentTime+.05;
+  for(const [m,d,len] of [[67,0,.14],[72,.16,.14],[76,.32,.14],[79,.48,.34],[76,.86,.14],[79,1.02,.8]]){brass(hz(m),t+d,len+.08,.3,{attack:.025});brass(hz(m-5),t+d,len+.08,.16,{attack:.025});}}
+function sadHorn(){if(!live2())return;const t=AC.currentTime+.05;
+  [[63,0,.38],[62,.42,.38],[61,.84,.38],[60,1.26,1.1]].forEach(([m,d,len],i)=>brass([hz(m),hz(m-(i===3?1.2:.3))],t+d,len,.34,{attack:.07,lfo:i===3?6:0,depth:6}));}
+async function jumpKnight(from,to){
+  const a=P2(from),b=P2(to),el=$('knight');hooves();el.parentNode.appendChild(el);
+  await tween(520,t=>{const e=ease(t),arc=Math.sin(Math.PI*t);put(el,a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e-arc*.8,`scale(${1+arc*.25})`);});
+}
+async function slide(i,from,to){const a=P2(from),b=P2(to);scrape();
+  await tween(650,t=>{const e=ease(t);put($('rook'+i),a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e);});}
+async function attack(i){
+  const rook=C.rooks[i],k=P2(C.knight),r=P2(rook),dx=Math.sign(r.x-k.x),dy=Math.sign(r.y-k.y);
+  // під'їхати впритул
+  const stop=(k.y+dy)*8+k.x+dx;if(stop!==rook)await slide(i,rook,stop);
+  const at=P2(stop),face=dx>0?-1:1,el=$('rook'+i);el.parentNode.appendChild(el);
+  el.innerHTML=`<g class="tw">${tower}</g><g class="tr" opacity="0">${troll}</g>`;growl();
+  const tw=el.querySelector('.tw'),tr=el.querySelector('.tr'),club=el.querySelector('.club');
+  await tween(600,t=>{tw.setAttribute('opacity',1-t);tw.setAttribute('transform',`translate(${Math.sin(t*60)*.04} 0)`);
+    tr.setAttribute('opacity',t);tr.setAttribute('transform',`scale(${face*(.6+t*.6)} ${.6+t*.6})`);});
+  await tween(420,t=>club.setAttribute('transform',`rotate(${-55*Math.sin(Math.min(1,t*1.4)*Math.PI/2)} .15 .01)`));
+  await tween(160,t=>club.setAttribute('transform',`rotate(${-55+125*t} .15 .01)`));
+  smack();if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
+  const kn=$('knight');
+  await tween(420,t=>{put(kn,k.x-dx*.12*t,k.y+.18*t,`rotate(${(dx>0?-90:90)*ease(t)})`);kn.setAttribute('opacity',1-.35*t);});
+}
+function say2(msg){C.msg=msg;chessUi();}
+async function lose(i){C.sel=false;marks();say2('lose');await attack(i);await wait(150);sadHorn();await wait(2600);chessStart();}
+async function playerMove(to){
+  C.busy=true;C.sel=false;marks();
+  const from=C.knight;C.knight=to;say2('wait');await jumpKnight(from,to);
+  const taken=C.rooks.findIndex((s,i)=>s===to&&C.alive[i]);
+  if(taken>=0){C.alive[taken]=false;C.rooks[taken]=-100-taken;smack();const el=$('rook'+taken);
+    await tween(350,t=>el.setAttribute('opacity',1-t));el.style.display='none';}
+  // вибулі тури мають від'ємні номери клітинок і в грі не беруть участі
+  const on=C.rooks.map((s,i)=>i).filter(i=>C.alive[i]),list=on.map(i=>C.rooks[i]);
+  const a=attacker(list,to);if(a>=0){await lose(on[a]);return;}
+  if(rowOf(to)===0){say2('win');fanfare();await wait(2800);chessStart();return;}
+  await wait(180);
+  const m=rookAI(list,to,SKILL);
+  if(m){const i=on[m.i];C.rooks[i]=m.to;await slide(i,m.from,m.to);}
+  C.busy=false;say2(attacker(on.map(i=>C.rooks[i]),C.knight)>=0?'check':'turn');
+}
+function chessTap(ev){
+  if(C.busy)return;const m=$('chess').getScreenCTM(),x=Math.floor((ev.clientX-m.e)/m.a),y=Math.floor((ev.clientY-m.f)/m.d);
+  if(x<0||y<0||x>7||y>7)return;const s=y*8+x;
+  if(s===C.knight){C.sel=!C.sel;marks();chessUi();return;}
+  if(C.sel&&knightMoves(C.knight).includes(s))playerMove(s);else{C.sel=false;marks();chessUi();}
+}
+function chessUi(){
+  const l=t().chess;
+  $('info').textContent=C.msg==='win'?l.win:C.msg==='lose'?l.lose:C.msg==='wait'?l.wait:C.sel?l.pick:C.msg==='check'?l.check:l.start;
+  $('power').style.display='none';$('restart').innerHTML=l.restart;$('chess').setAttribute('aria-label',l.name);$('chessbtn').setAttribute('aria-label',l.name);
+}
+function setMode(chess){
+  chessOn=chess;gen++;document.body.classList.toggle('chessmode',chess);
+  $('chessbtn').setAttribute('aria-pressed',chess);
+  if(chess){clearTimeout(timer);cancelAnimationFrame(anim);unsay();for(const b of $('levels').querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',false);}
+}
 const BLOCK={3:.6,5:.45,9:.6},ZONE=3,SERIES={3:4,5:5},NEXT={3:5,5:9};
 const $=id=>document.getElementById(id);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -379,9 +555,11 @@ function draw(){
   localize();
   $('info').textContent=won?t().win(S.moves):
     (SERIES[S.base]?(n!==S.base?t().bonus(n):t().game(S.done%SERIES[S.base]+1,SERIES[S.base])):'')+t().moves(S.moves)+(armed?t().hint:fig()[1]);
-  for(const b of $('levels').querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===S.base);
+  for(const b of $('levels').querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',!chessOn&&+b.dataset.n===S.base);
+  if(chessOn&&C)chessUi();
 }
 function move(dx,dy){
+  if(chessOn)return;
   const {n,walls,pos,exit}=S;if(pos===exit)return;
   const x=pos%n+dx,y=Math.floor(pos/n)+dy;if(x<0||y<0||x>=n||y>=n){bump(dx,dy);return;}
   const to=y*n+x,blocked=walls.has(key(pos,to)),jump=blocked&&S.armed;
@@ -398,7 +576,7 @@ function move(dx,dy){
 const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 for(const id in DIR)$(id).onclick=()=>move(...DIR[id]);
 addEventListener('keydown',e=>{const d=DIR[e.key.replace('Arrow','').toLowerCase()];if(d&&$('menu').hidden){e.preventDefault();move(...d);}});
-for(const b of $('levels').querySelectorAll('[data-n]'))b.onclick=()=>start(+b.dataset.n);
+for(const b of $('levels').querySelectorAll('[data-n]'))b.onclick=()=>{setMode(false);start(+b.dataset.n);};
 $('power').onclick=()=>{
   if(S.n!==9||S.pos===S.exit)return;
   if(S.armed){S.armed=false;unsay();}
@@ -430,10 +608,13 @@ $('menu').onclick=e=>{
 for(const k of ['vol','music','sfx'])$(k).oninput=()=>{prefs[k]=+$(k).value;save();setVolumes();};
 $('sfx').onchange=()=>stepSound(prefs.fig);
 audioInit();
-$('restart').onclick=()=>start(S.base,S.done);
+$('restart').onclick=()=>chessOn?chessStart():start(S.base,S.done);
 window.claude?.hot?.snapshot(()=>({...S,walls:[...S.walls]}));
 const boot=d=>{if(d&&d.walls&&d.base){S={...d,walls:new Set(d.walls)};place();draw();if(S.pos===S.exit)nextLater();}else start(3);};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+// шахова гра
+$('chessbtn').onclick=()=>{setMode(true);localize();chessStart();};
+$('chess').addEventListener('click',chessTap);
 </script>
 </body>
 </html>
