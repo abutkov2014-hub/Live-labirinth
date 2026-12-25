@@ -8,7 +8,8 @@
 <style>
 :root{--bg:#fff;--fg:#1c1c1c;--mut:#5f5f5a;--btn:#eeece6;color-scheme:light}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+button:active{filter:brightness(.88)}
 body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;touch-action:manipulation;user-select:none}
 button{font:inherit;color:var(--fg);background:var(--btn);border:0;border-radius:12px;cursor:pointer}
 body.dark{--fg:#f1f1f1;--mut:#b5b5b0;--btn:#2b2b2b;color-scheme:dark}
@@ -16,7 +17,7 @@ button:focus-visible{outline:3px solid #1971c2;outline-offset:2px}
 nav{display:flex;gap:6px}nav button{padding:8px 12px}
 #chessbtn{display:flex;align-items:center}#chessbtn svg{width:24px;height:24px;border-radius:3px;box-shadow:0 0 0 1px #777}
 #chessbtn[aria-pressed=true]{outline:3px solid #d4af37}
-#chess{display:none;width:100%;height:100%;max-width:520px;touch-action:manipulation;cursor:pointer}
+#chess{display:none;width:100%;height:100%;max-width:520px;touch-action:manipulation;outline:0}
 .chessmode #chess{display:block}.chessmode #board,.chessmode #pad{display:none}nav button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 #settings{display:flex;align-items:center}#settings>svg{width:44px;height:26px;display:block}
 #langs button{padding:8px;width:90px;font-size:13px;border:3px solid transparent}#langs svg{width:45px;height:30px;display:block;margin:0 auto 4px;box-shadow:0 0 0 1px #8886}
@@ -262,15 +263,26 @@ function hiss(at,dur,vol,freq,type='lowpass',end){
   f.frequency.setValueAtTime(freq,at);if(end)f.frequency.exponentialRampToValueAtTime(end,at+dur);
   g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);s.connect(f);f.connect(g);g.connect(sfxBus);s.start(at);s.stop(at+dur);
 }
-// «Ой ходить сон» — українська народна колискова, багатоголоса обробка для фортепіано:
-// мелодія, другий голос, бас і перебір акордів. Пари [нота MIDI, тривалість у вісімках].
+// «Ой ходить сон» — за нотами, які надіслав користувач (один бемоль, чверть = 60).
+// Мелодія: [нота MIDI, тривалість у шістнадцятих]; акорди — по одному на чверть.
+const T3=4/3; // тріоль
 const PHRASES=[
-  {top:[[64,2],[64,2],[62,2],[64,4]],         alt:[[60,4],[59,2],[60,4]], bass:[[45,6],[45,4]], arp:[57,60,64,60,57,60,64,60,57,60]},
-  {top:[[64,2],[62,2],[60,2],[59,4]],         alt:[[60,2],[57,4],[56,4]], bass:[[41,6],[40,4]], arp:[57,60,65,60,57,60,56,59,64,59]},
-  {top:[[60,2],[62,2],[60,2],[59,4]],         alt:[[57,4],[55,2],[55,4]], bass:[[45,4],[43,6]], arp:[57,60,64,60,55,59,62,59,55,59]},
-  {top:[[57,2],[55,2],[57,2],[57,4]],         alt:[[53,2],[52,4],[52,4]], bass:[[38,4],[40,2],[45,4]], arp:[53,57,62,57,56,59,52,57,60,64]},
+  // Ой ходить сон коло вікон
+  {m:[[67,2],[75,2],[74,2],[74,2],[76,2],[74,2],[73,2],[72,2]],                         h:'Cm Gm C Am'},
+  {m:[[74,2],[77,2],[76,2],[74,2],[72,2],[70,1],[69,1],[72,2],[70,1],[69,1]],           h:'Dm C F Dm'},
+  // а дрімота коло плота (двічі)
+  {m:[[69,2],[72,4],[70,1],[69,1],[72,2],[69,2],[67,2],[67,2],[69,2],[67,2]],           h:'F F Am Gm Gm'},
+  {m:[[69,2],[72,4],[70,1],[69,1],[72,2],[69,2],[67,2],[67,2],[69,2],[67,6]],           h:'F F Am Gm Gm Gm'},
+  // Питає сон дрімоти
+  {m:[[62,T3],[70,2*T3],[74,2],[74,2],[74,2],[74,2],[73,2],[72,2]],                     h:'Gm Gm Bb Am'},
+  // Де ми будем ночувати
+  {m:[[74,2],[77,2],[76,2],[74,2],[72,2],[70,1],[69,1],[72,2],[70,2/3],[69,2/3],[67,2/3]], h:'Dm C F Gm'},
+  {m:[[69,2],[72,4],[72,2/3],[70,2/3],[69,2/3],[74,2],[70,1],[69,1],[67,2],[67,2],[69,2],[69,1],[67,1]], h:'F F Dm Gm Gm'},
+  {m:[[69,2],[72,4],[70,1],[69,1],[72,2],[70,1],[69,1],[67,2],[67,2],[69,2],[67,6]],    h:'F F F Gm Gm Gm'},
 ];
-const EIGHTH=.34,hz=m=>440*2**((m-69)/12);
+// бас і три звуки акорду
+const CHORDS={Gm:[43,55,58,62],Cm:[48,55,60,63],C:[48,55,60,64],Am:[45,57,60,64],Dm:[50,57,62,65],F:[41,57,60,65],Bb:[46,58,62,65]};
+const SIXTEENTH=.25,hz=m=>440*2**((m-69)/12);
 // клавіша фортепіано: гармоніки, вищі згасають швидше, і тихий удар молоточка
 function piano(m,at,dur,vol){
   const f=hz(m),ring=Math.max(dur,.5)+.9;
@@ -278,18 +290,19 @@ function piano(m,at,dur,vol){
     tone(musicBus,'sine',f*k*Math.sqrt(1+.0004*k*k),at,ring/(1+i*.45),vol*a,{attack:.006});});
   tone(musicBus,'triangle',f*1.002,at,ring*.8,vol*.2,{attack:.006});
 }
-function voice(notes,start,shift,vol){let at=start;for(const [m,len] of notes){piano(m+shift,at,len*EIGHTH,vol);at+=len*EIGHTH;}return at;}
-let verse=0;
 function schedule(){
   if(!AC||AC.state!=='running')return;
   if(noteAt<AC.currentTime)noteAt=AC.currentTime+.05;
   while(noteAt<AC.currentTime+.6){
-    const p=PHRASES[noteI],end=voice(p.top,noteAt,12,.17);
-    voice(p.alt,noteAt,0,.09);voice(p.bass,noteAt,0,.11);
-    p.arp.forEach((m,i)=>piano(m,noteAt+i*EIGHTH,EIGHTH,.035));
-    if(verse%2)voice(p.top,noteAt,24,.04); // другий куплет — з верхнім підголоском
-    noteAt=end;noteI=(noteI+1)%PHRASES.length;
-    if(!noteI){noteAt+=EIGHTH*3;verse++;}
+    const p=PHRASES[noteI];let at=noteAt;
+    for(const [m,len] of p.m){piano(m,at,len*SIXTEENTH,.2);at+=len*SIXTEENTH;}
+    // супровід тихіший за мелодію: бас на зміні акорду і перебір вісімками
+    let prev='';
+    p.h.split(' ').forEach((name,i)=>{const [bass,a,b,c]=CHORDS[name],t=noteAt+i*4*SIXTEENTH;
+      if(name!==prev)piano(bass,t,4*SIXTEENTH,.1);prev=name;
+      piano(a,t,2*SIXTEENTH,.04);piano(i%2?c:b,t+2*SIXTEENTH,2*SIXTEENTH,.035);});
+    noteAt=at;noteI=(noteI+1)%PHRASES.length;
+    if(!noteI)noteAt+=8*SIXTEENTH;
   }
 }
 const live=()=>AC&&AC.state==='running'&&!prefs.mute;

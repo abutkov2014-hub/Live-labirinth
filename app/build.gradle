@@ -6,8 +6,8 @@ android {
         applicationId 'com.zhyvyi.labirynt'
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName '1.4'
+        versionCode 6
+        versionName '1.5'
     }
     // постійний ключ (із секрету SIGNING_KEY) дозволяє ставити нову версію поверх старої
     def keystore = System.getenv('SIGNING_KEYSTORE')
