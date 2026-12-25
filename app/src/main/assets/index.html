@@ -14,7 +14,7 @@ button{font:inherit;color:var(--fg);background:var(--btn);border:0;border-radius
 body.dark{--fg:#f1f1f1;--mut:#b5b5b0;--btn:#2b2b2b;color-scheme:dark}
 button:focus-visible{outline:3px solid #1971c2;outline-offset:2px}
 nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-#langbtn svg{width:30px;height:20px;display:block;border-radius:3px;box-shadow:0 0 0 1px #8886}
+#settings{display:flex;align-items:center}#settings>svg{width:44px;height:26px;display:block}
 #langs button{padding:8px;width:90px;font-size:13px;border:3px solid transparent}#langs svg{width:45px;height:30px;display:block;margin:0 auto 4px;box-shadow:0 0 0 1px #8886}
 #info{color:var(--mut);font-size:14px;text-align:center;min-height:18px}
 #actions{display:flex;gap:28px}
@@ -25,17 +25,17 @@ nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=tru
 #pad{display:grid;grid-template-columns:repeat(3,72px);grid-auto-rows:56px;gap:8px}
 #pad button{font-size:28px;background:#a9dcf5;color:#0b3550}
 #up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
-#menu,#langmenu{position:fixed;inset:0;z-index:3;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}
-#menu[hidden],#langmenu[hidden],#bubble[hidden]{display:none}
+#menu{position:fixed;inset:0;z-index:3;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}
+#menu[hidden],#bubble[hidden]{display:none}
 .sheet{--fg:#1c1c1c;--btn:#eeece6;color:#1c1c1c;background:#fff;border-radius:18px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #figs button{width:90px;padding:6px 4px;font-size:13px;border:3px solid transparent}
-#figs svg{width:60px;height:60px;display:block;margin:auto}
-#colors button{width:44px;height:44px;border-radius:50%;border:2px solid #bbb}
-#menu button[aria-pressed=true],#langmenu button[aria-pressed=true]{border:3px solid #1c1c1c}
-#done,#done2,#mute{padding:10px}#done,#done2{background:#a9dcf5}
+#figs svg{width:48px;height:48px;display:block;margin:auto}
+#colors{gap:8px}#colors button{width:40px;height:40px;border-radius:50%;border:2px solid #bbb}
+#figs button[aria-pressed=true],#langs button[aria-pressed=true],#colors button[aria-pressed=true]{border:3px solid #1c1c1c}
+#done,#mute{padding:10px;flex:none}#done{background:#a9dcf5}
 .sheet label{display:flex;flex-direction:column;gap:4px;font-size:14px}.sheet input{width:100%;height:28px;accent-color:#1971c2}.sheet input:disabled{opacity:.4}
-.sheet{max-height:100%;overflow:auto}
+.sheet{max-height:100%;overflow:auto;gap:8px}.sheet>*{flex-shrink:0}
 #bubble{position:fixed;z-index:2;max-width:220px;width:max-content;padding:10px 14px;background:#fff;color:#111;border:2.5px solid #111;border-radius:22px;font-weight:700;font-size:15px;text-align:center;pointer-events:none}
 #bubble i{position:absolute;width:14px;height:14px;background:#fff;border:solid #111;border-width:0 2.5px 2.5px 0;bottom:-9px;margin-left:-7px;transform:rotate(45deg)}
 #bubble.below i{bottom:auto;top:-9px;transform:rotate(225deg)}
@@ -46,7 +46,7 @@ nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=tru
 </style>
 </head>
 <body>
-<nav id="levels"><button data-n="3">3×3</button><button data-n="5">5×5</button><button data-n="9">9×9</button><button id="look">🎨</button><button id="langbtn"></button></nav>
+<nav id="levels"><button data-n="3">3×3</button><button data-n="5">5×5</button><button data-n="9">9×9</button><button id="settings"><svg viewBox="0 0 40 24" aria-hidden="true"><svg x="0" width="12" height="24" viewBox="0 0 12 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><path d="M23 3L17 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><svg id="halfflag" x="28" y="4" width="12" height="16" viewBox="15 0 15 20" preserveAspectRatio="none"></svg></svg></button></nav>
 <div id="info" aria-live="polite"></div>
 <div id="actions"><button class="round" id="power"></button><button class="round" id="restart"></button></div>
 <div id="wrap"><svg id="board" role="img" aria-label="Лабіринт"><defs id="defs"></defs><g id="maze"></g>
@@ -55,8 +55,12 @@ nav{display:flex;gap:8px}nav button{padding:8px 14px}nav button[aria-pressed=tru
 <button id="up" aria-label="Вгору">▲</button><button id="left" aria-label="Ліворуч">◀</button><button id="down" aria-label="Вниз">▼</button><button id="right" aria-label="Праворуч">▶</button>
 </div>
 <div id="bubble" role="status" hidden><span id="say"></span><i id="tip"></i></div>
-<div id="menu" hidden><div class="sheet" role="dialog"><b id="hfig"></b><div class="row" id="figs"></div><b id="hbg"></b><div class="row" id="colors"></div><button id="done"></button></div></div>
-<div id="langmenu" hidden><div class="sheet" role="dialog"><b id="hlang"></b><div class="row" id="langs"></div><b id="hsound"></b><label><span id="l_vol"></span><input type="range" id="vol" min="0" max="100" step="5"></label><label><span id="l_music"></span><input type="range" id="music" min="0" max="100" step="5"></label><label><span id="l_sfx"></span><input type="range" id="sfx" min="0" max="100" step="5"></label><button id="mute"></button><button id="done2"></button></div></div>
+<div id="menu" hidden><div class="sheet" role="dialog">
+<b id="hlang"></b><div class="row" id="langs"></div>
+<b id="hfig"></b><div class="row" id="figs"></div>
+<b id="hbg"></b><div class="row" id="colors"></div>
+<b id="hsound"></b><label><span id="l_vol"></span><input type="range" id="vol" min="0" max="100" step="5"></label><label><span id="l_music"></span><input type="range" id="music" min="0" max="100" step="5"></label><label><span id="l_sfx"></span><input type="range" id="sfx" min="0" max="100" step="5"></label><button id="mute"></button>
+<button id="done"></button></div></div>
 <script>
 // Клітинки 0..n*n-1. Стіна = ключ "a-b" між сусідніми клітинками.
 const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
@@ -200,7 +204,7 @@ const FLAGS={
 };
 const flagSvg=l=>`<svg viewBox="0 0 30 20" aria-hidden="true">${FLAGS[l]}</svg>`;
 const T={
-  uk:{lang:'Українська',sound:'Звук',vol:'Загальна гучність',music:'Музика',sfx:'Звукові ефекти',mute:'🔇 Вимкнути звук',unmute:'🔊 Увімкнути звук',title:'Живий лабіринт',board:'Лабіринт',look:'Вигляд',figure:'Фігурка (і скін лабіринту)',bg:'Колір фону',language:'Мова',done:'Готово',
+  uk:{lang:'Українська',settings:'Налаштування',sound:'Звук',vol:'Загальна гучність',music:'Музика',sfx:'Звукові ефекти',mute:'🔇 Вимкнути звук',unmute:'🔊 Увімкнути звук',title:'Живий лабіринт',board:'Лабіринт',look:'Вигляд',figure:'Фігурка (і скін лабіринту)',bg:'Колір фону',language:'Мова',done:'Готово',
     jump:'Великий<br>стрибок',restart:'Новий<br>лабіринт',up:'Вгору',down:'Вниз',left:'Ліворуч',right:'Праворуч',
     win:m=>`Перемога! Ходів: ${m}. Наступна гра…`,bonus:n=>`Бонус ${n}×${n}! `,game:(a,b)=>`Гра ${a} з ${b}. `,moves:m=>`Ходів: ${m}. `,
     hint:'Куди стрибати? Обери напрямок.',scared:'Ні, я боюсь. Я впаду',
@@ -208,7 +212,7 @@ const T={
     figs:{cat:['Киця','Доведіть кицю до мисочки.','Супер киця! Мяу!','Киця втомилася. Мр-р-р'],
       mouse:['Мишка','Доведіть мишку до нірки.','Супер мишка! Пі-пі!','Мишка втомилася. Пі-і-і'],
       frog:['Жабка','Доведіть жабку до калюжки.','Супер жабка! Ква!','Жабка втомилася. Ква-а-а']}},
-  en:{lang:'English',sound:'Sound',vol:'Master volume',music:'Music',sfx:'Sound effects',mute:'🔇 Turn sound off',unmute:'🔊 Turn sound on',title:'Live Labyrinth',board:'Maze',look:'Appearance',figure:'Character (and maze skin)',bg:'Background colour',language:'Language',done:'Done',
+  en:{lang:'English',settings:'Settings',sound:'Sound',vol:'Master volume',music:'Music',sfx:'Sound effects',mute:'🔇 Turn sound off',unmute:'🔊 Turn sound on',title:'Live Labyrinth',board:'Maze',look:'Appearance',figure:'Character (and maze skin)',bg:'Background colour',language:'Language',done:'Done',
     jump:'Big<br>jump',restart:'New<br>maze',up:'Up',down:'Down',left:'Left',right:'Right',
     win:m=>`You win! Moves: ${m}. Next game…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Game ${a} of ${b}. `,moves:m=>`Moves: ${m}. `,
     hint:'Where to jump? Pick a direction.',scared:'No, I’m scared. I’ll fall',
@@ -216,7 +220,7 @@ const T={
     figs:{cat:['Cat','Guide the cat to the bowl.','Super cat! Meow!','The cat is tired. Purr…'],
       mouse:['Mouse','Guide the mouse to its hole.','Super mouse! Squeak!','The mouse is tired. Squeee…'],
       frog:['Frog','Guide the frog to the puddle.','Super frog! Ribbit!','The frog is tired. Ribbi-i-it…']}},
-  sv:{lang:'Svenska',sound:'Ljud',vol:'Huvudvolym',music:'Musik',sfx:'Ljudeffekter',mute:'🔇 Stäng av ljudet',unmute:'🔊 Sätt på ljudet',title:'Levande labyrinten',board:'Labyrint',look:'Utseende',figure:'Figur (och labyrintens stil)',bg:'Bakgrundsfärg',language:'Språk',done:'Klar',
+  sv:{lang:'Svenska',settings:'Inställningar',sound:'Ljud',vol:'Huvudvolym',music:'Musik',sfx:'Ljudeffekter',mute:'🔇 Stäng av ljudet',unmute:'🔊 Sätt på ljudet',title:'Levande labyrinten',board:'Labyrint',look:'Utseende',figure:'Figur (och labyrintens stil)',bg:'Bakgrundsfärg',language:'Språk',done:'Klar',
     jump:'Stora<br>hoppet',restart:'Ny<br>labyrint',up:'Upp',down:'Ner',left:'Vänster',right:'Höger',
     win:m=>`Du vann! Drag: ${m}. Nästa spel…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Spel ${a} av ${b}. `,moves:m=>`Drag: ${m}. `,
     hint:'Vart ska jag hoppa? Välj riktning.',scared:'Nej, jag är rädd. Jag ramlar',
@@ -253,22 +257,32 @@ function hiss(at,dur,vol,freq,type='lowpass',end){
   f.frequency.setValueAtTime(freq,at);if(end)f.frequency.exponentialRampToValueAtTime(end,at+dur);
   g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);s.connect(f);f.connect(g);g.connect(sfxBus);s.start(at);s.stop(at+dur);
 }
-// Власна мелодія в дусі веснянки: вузький діапазон, короткі поспівки з повторами.
-// Пари [нота MIDI, тривалість у восьмих]; 0 — пауза.
-const A=[[69,1],[69,1],[67,1],[69,1],[65,1],[67,1],[69,2],[69,1],[69,1],[67,1],[65,1],[64,1],[65,1],[62,2]];
-const B=[[65,1],[65,1],[64,1],[65,1],[67,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[60,1],[64,1],[62,2]];
-const SONG=[...A,...A,...B,...B,[0,4]];
-const hz=m=>440*2**((m-69)/12),EIGHTH=.29;
+// «Ой ходить сон» — українська народна колискова, фортепіанна обробка (ля мінор).
+// Фраза: мелодія [нота MIDI, тривалість у вісімках] та акорд лівої руки.
+const PHRASES=[
+  [[[64,2],[69,2],[71,2],[72,4],[72,2]],[45,52,57,60]],           // ой ходить сон
+  [[[72,2],[71,2],[69,2],[71,4],[64,2]],[40,52,56,59]],           // коло вікон
+  [[[69,2],[72,2],[71,2],[69,4],[69,2]],[38,50,57,65]],           // а дрімота
+  [[[71,2],[68,2],[69,4],[0,2]],[40,52,56,45]],                   // коло плота
+];
+const EIGHTH=.36,hz=m=>440*2**((m-69)/12);
+// клавіша фортепіано: гармоніки, вищі згасають швидше, і тихий удар молоточка
+function piano(m,at,dur,vol){
+  const f=hz(m),ring=Math.max(dur,.5)+.9;
+  [1,.45,.25,.12,.07,.04].forEach((a,i)=>{const k=i+1;
+    tone(musicBus,'sine',f*k*Math.sqrt(1+.0004*k*k),at,ring/(1+i*.45),vol*a,{attack:.006});});
+  tone(musicBus,'triangle',f*1.002,at,ring*.8,vol*.2,{attack:.006});
+}
 function schedule(){
   if(!AC||AC.state!=='running')return;
   if(noteAt<AC.currentTime)noteAt=AC.currentTime+.05;
-  while(noteAt<AC.currentTime+.4){
-    const [m,len]=SONG[noteI],dur=len*EIGHTH;
-    if(m){tone(musicBus,'triangle',hz(m+12),noteAt,dur*.95,.3,{attack:.04,lfo:5,depth:4});}
-    // тихий бас на початку кожного такту
-    let beat=0;for(let i=0;i<noteI;i++)beat+=SONG[i][1];
-    if(beat%4===0&&m)tone(musicBus,'sine',hz(beat%16<8?50:45),noteAt,EIGHTH*3.6,.35,{attack:.05});
-    noteAt+=dur;noteI=(noteI+1)%SONG.length;
+  while(noteAt<AC.currentTime+.6){
+    const [notes,chord]=PHRASES[noteI];let at=noteAt;
+    for(const [m,len] of notes){if(m)piano(m,at,len*EIGHTH,.22);at+=len*EIGHTH;}
+    const total=at-noteAt;
+    chord.forEach((m,i)=>piano(m,noteAt+i*total/4,total/4,.09));
+    noteAt=at;noteI=(noteI+1)%PHRASES.length;
+    if(!noteI)noteAt+=EIGHTH*4;
   }
 }
 const live=()=>AC&&AC.state==='running'&&!prefs.mute;
@@ -308,7 +322,7 @@ function say(text,ms=2200){clearTimeout(hush);$('say').textContent=text;$('bubbl
 const t=()=>T[prefs.lang],fig=()=>t().figs[prefs.fig];
 function localize(){const l=t();document.documentElement.lang=prefs.lang;document.title=l.title;
   $('power').innerHTML=l.jump;$('restart').innerHTML=l.restart;$('board').setAttribute('aria-label',l.board);
-  $('look').setAttribute('aria-label',l.look);$('langbtn').innerHTML=flagSvg(prefs.lang);$('langbtn').setAttribute('aria-label',l.language);
+  $('settings').setAttribute('aria-label',l.settings);$('halfflag').innerHTML=FLAGS[prefs.lang];
   $('hfig').textContent=l.figure;$('hbg').textContent=l.bg;$('hlang').textContent=l.language;$('done').textContent=l.done;
   for(const id of ['up','down','left','right'])$(id).setAttribute('aria-label',l[id]);
   const dark=prefs.bg==='#000000';document.body.classList.toggle('dark',dark);
@@ -383,7 +397,7 @@ function move(dx,dy){
 }
 const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 for(const id in DIR)$(id).onclick=()=>move(...DIR[id]);
-addEventListener('keydown',e=>{const d=DIR[e.key.replace('Arrow','').toLowerCase()];if(d&&$('menu').hidden&&$('langmenu').hidden){e.preventDefault();move(...d);}});
+addEventListener('keydown',e=>{const d=DIR[e.key.replace('Arrow','').toLowerCase()];if(d&&$('menu').hidden){e.preventDefault();move(...d);}});
 for(const b of $('levels').querySelectorAll('[data-n]'))b.onclick=()=>start(+b.dataset.n);
 $('power').onclick=()=>{
   if(S.n!==9||S.pos===S.exit)return;
@@ -394,30 +408,26 @@ $('power').onclick=()=>{
   draw();
 };
 addEventListener('resize',bubble);
-// меню вигляду
-function menu(){
-  $('figs').innerHTML=Object.entries(FIGS).map(([id,f])=>`<button data-fig="${id}" aria-pressed="${id===prefs.fig}"><svg viewBox="-.5 -.5 1 1">${f.art}</svg>${t().figs[id][0]}</button>`).join('');
-  $('colors').innerHTML=COLORS.map((c,i)=>`<button data-bg="${c}" aria-label="${t().colors[i]}" aria-pressed="${c===prefs.bg}" style="background:${c}"></button>`).join('');
+// єдине меню налаштувань: мова, персонаж, кольори, звук
+function menu(){const l=t();
+  $('langs').innerHTML=Object.keys(T).map(k=>`<button data-lang="${k}" aria-pressed="${k===prefs.lang}">${flagSvg(k)}${T[k].lang}</button>`).join('');
+  $('figs').innerHTML=Object.entries(FIGS).map(([id,f])=>`<button data-fig="${id}" aria-pressed="${id===prefs.fig}"><svg viewBox="-.5 -.5 1 1">${f.art}</svg>${l.figs[id][0]}</button>`).join('');
+  $('colors').innerHTML=COLORS.map((c,i)=>`<button data-bg="${c}" aria-label="${l.colors[i]}" aria-pressed="${c===prefs.bg}" style="background:${c}"></button>`).join('');
+  $('hsound').textContent=l.sound;
+  for(const k of ['vol','music','sfx']){$('l_'+k).textContent=l[k];$(k).value=prefs[k];$(k).disabled=prefs.mute;}
+  $('mute').textContent=prefs.mute?l.unmute:l.mute;$('mute').setAttribute('aria-pressed',prefs.mute);
 }
-$('look').onclick=()=>{unsay();menu();$('menu').hidden=false;};
+$('settings').onclick=()=>{unsay();menu();$('menu').hidden=false;};
 $('menu').onclick=e=>{
   const b=e.target.closest('button');
   if(e.target===$('menu')||b?.id==='done'){$('menu').hidden=true;return;}
   if(!b)return;
-  if(b.dataset.fig)prefs.fig=b.dataset.fig;if(b.dataset.bg)prefs.bg=b.dataset.bg;
-  save();menu();draw();
+  const d=b.dataset;
+  if(d.lang)prefs.lang=d.lang;if(d.fig)prefs.fig=d.fig;if(d.bg)prefs.bg=d.bg;
+  if(b.id==='mute'){prefs.mute=!prefs.mute;setVolumes();}
+  save();draw();menu();
 };
-$('langbtn').onclick=()=>{unsay();
-  $('langs').innerHTML=Object.keys(T).map(l=>`<button data-lang="${l}" aria-pressed="${l===prefs.lang}">${flagSvg(l)}${T[l].lang}</button>`).join('');
-  soundUi();$('langmenu').hidden=false;};
-$('langmenu').onclick=e=>{const b=e.target.closest('button');
-  if(b?.dataset.lang){prefs.lang=b.dataset.lang;save();draw();for(const x of $('langs').children)x.setAttribute('aria-pressed',x===b);soundUi();}
-  if(b?.id==='mute'){prefs.mute=!prefs.mute;save();setVolumes();soundUi();}
-  if(b?.id==='done2'||e.target===$('langmenu'))$('langmenu').hidden=true;};
-function soundUi(){const l=t();$('hlang').textContent=l.language;$('hsound').textContent=l.sound;$('done2').textContent=l.done;
-  for(const k of ['vol','music','sfx']){$('l_'+k).textContent=l[k];$(k).value=prefs[k];$(k).disabled=prefs.mute;}
-  $('mute').textContent=prefs.mute?l.unmute:l.mute;$('mute').setAttribute('aria-pressed',prefs.mute);}
-for(const k of ['vol','music','sfx']){$(k).oninput=()=>{prefs[k]=+$(k).value;save();setVolumes();};}
+for(const k of ['vol','music','sfx'])$(k).oninput=()=>{prefs[k]=+$(k).value;save();setVolumes();};
 $('sfx').onchange=()=>stepSound(prefs.fig);
 audioInit();
 $('restart').onclick=()=>start(S.base,S.done);

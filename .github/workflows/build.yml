@@ -9,6 +9,17 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Підготувати ключ підпису
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/app.keystore"
+            keytool -list -keystore "$RUNNER_TEMP/app.keystore" -storepass android -alias app
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/app.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Немає секрету SIGNING_KEY: цей APK не встановиться поверх попереднього"
+          fi
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
