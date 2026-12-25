@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);  // запам'ятовує фігурку та колір фону
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);  // музика грає одразу після запуску
         // гра повідомляє колір фону, щоб системні панелі збігалися з ним
         web.addJavascriptInterface(new Bridge(), "Android");
         root.addView(web);
@@ -52,7 +53,16 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    // у фоні гра мовчить
+    @Override protected void onPause() {
+        web.evaluateJavascript("window.appPause&&appPause(true)", null);
+        web.onPause();
+        super.onPause();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        web.onResume();
+        web.evaluateJavascript("window.appPause&&appPause(false)", null);
+    }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }
