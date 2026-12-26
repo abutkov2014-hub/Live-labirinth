@@ -1,10 +1,15 @@
 package com.zhyvyi.labirynt;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
@@ -13,6 +18,8 @@ import android.widget.FrameLayout;
 public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
+    private ValueCallback<Uri[]> fileCallback;
+    private static final int PICK_FILE = 1;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -33,9 +40,32 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);  // музика грає одразу після запуску
         // гра повідомляє колір фону, щоб системні панелі збігалися з ним
         web.addJavascriptInterface(new Bridge(), "Android");
+        // вибір власної музики: без цього поле вибору файлу у WebView не відкривається
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                try {
+                    startActivityForResult(params.createIntent(), PICK_FILE);
+                } catch (ActivityNotFoundException e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         root.addView(web);
         setContentView(root);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_FILE || fileCallback == null) return;
+        fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        fileCallback = null;
     }
 
     private class Bridge {

@@ -38,7 +38,7 @@ nav{display:flex;gap:6px}nav button{padding:8px 12px}
 #figs svg{width:48px;height:48px;display:block;margin:auto}
 #colors{gap:8px}#colors button{width:40px;height:40px;border-radius:50%;border:2px solid #bbb}
 #figs button[aria-pressed=true],#langs button[aria-pressed=true],#colors button[aria-pressed=true]{border:3px solid #1c1c1c}
-#done,#mute{padding:10px;flex:none}#done{background:#a9dcf5}
+#done,#mute,#pick,#lullaby{padding:10px;flex:none}#lullaby[hidden]{display:none}#track{text-align:center;overflow-wrap:anywhere}#done{background:#a9dcf5}
 .sheet label{display:flex;flex-direction:column;gap:4px;font-size:14px}.sheet input{width:100%;height:28px;accent-color:#1971c2}.sheet input:disabled{opacity:.4}
 .sheet{max-height:100%;overflow:auto;gap:8px}.sheet>*{flex-shrink:0}
 #bubble{position:fixed;z-index:2;max-width:220px;width:max-content;padding:10px 14px;background:#fff;color:#111;border:2.5px solid #111;border-radius:22px;font-weight:700;font-size:15px;text-align:center;pointer-events:none}
@@ -46,6 +46,7 @@ nav{display:flex;gap:6px}nav button{padding:8px 12px}
 #bubble.below i{bottom:auto;top:-9px;transform:rotate(225deg)}
 .tail{animation:wag 1.6s ease-in-out infinite alternate}
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.goal{animation:goal 1.8s ease-in-out infinite alternate}@keyframes goal{from{opacity:.6}to{opacity:1}}
 @keyframes wag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 </style>
@@ -66,6 +67,7 @@ nav{display:flex;gap:6px}nav button{padding:8px 12px}
 <b id="hfig"></b><div class="row" id="figs"></div>
 <b id="hbg"></b><div class="row" id="colors"></div>
 <b id="hsound"></b><label><span id="l_vol"></span><input type="range" id="vol" min="0" max="100" step="5"></label><label><span id="l_music"></span><input type="range" id="music" min="0" max="100" step="5"></label><label><span id="l_sfx"></span><input type="range" id="sfx" min="0" max="100" step="5"></label><button id="mute"></button>
+<button id="pick"></button><small id="track"></small><button id="lullaby" hidden></button><input type="file" id="file" accept="audio/*" hidden><audio id="own" loop></audio>
 <button id="done"></button></div></div>
 <script>
 // Клітинки 0..n*n-1. Стіна = ключ "a-b" між сусідніми клітинками.
@@ -210,7 +212,7 @@ const FLAGS={
 };
 const flagSvg=l=>`<svg viewBox="0 0 30 20" aria-hidden="true">${FLAGS[l]}</svg>`;
 const T={
-  uk:{chess:{name:'Кінь проти тур',restart:'Нова<br>партія',start:'Натисніть на коня. Мета — остання лінія.',pick:'Оберіть, куди стрибати.',wait:'Хід тур…',check:'Коня під ударом! Тікайте.',win:'Перемога! Кінь дійшов до останньої лінії.',lose:'Коня збито. Спробуйте ще раз.'},lang:'Українська',settings:'Налаштування',sound:'Звук',vol:'Загальна гучність',music:'Музика',sfx:'Звукові ефекти',mute:'🔇 Вимкнути звук',unmute:'🔊 Увімкнути звук',title:'Живий лабіринт',board:'Лабіринт',look:'Вигляд',figure:'Фігурка (і скін лабіринту)',bg:'Колір фону',language:'Мова',done:'Готово',
+  uk:{pickMusic:'🎵 Обрати свою музику',lullaby:'Повернути колискову',badFile:'Цей файл не вдалося відтворити.',chess:{name:'Кінь проти тур',restart:'Нова<br>партія',start:'Натисніть на коня. Мета — остання лінія.',pick:'Оберіть, куди стрибати.',wait:'Хід тур…',check:'Коня під ударом! Тікайте.',win:'Перемога! Кінь дійшов до останньої лінії.',lose:'Коня збито. Спробуйте ще раз.'},lang:'Українська',settings:'Налаштування',sound:'Звук',vol:'Загальна гучність',music:'Музика',sfx:'Звукові ефекти',mute:'🔇 Вимкнути звук',unmute:'🔊 Увімкнути звук',title:'Живий лабіринт',board:'Лабіринт',look:'Вигляд',figure:'Фігурка (і скін лабіринту)',bg:'Колір фону',language:'Мова',done:'Готово',
     jump:'Великий<br>стрибок',restart:'Новий<br>лабіринт',up:'Вгору',down:'Вниз',left:'Ліворуч',right:'Праворуч',
     win:m=>`Перемога! Ходів: ${m}. Наступна гра…`,bonus:n=>`Бонус ${n}×${n}! `,game:(a,b)=>`Гра ${a} з ${b}. `,moves:m=>`Ходів: ${m}. `,
     hint:'Куди стрибати? Обери напрямок.',scared:'Ні, я боюсь. Я впаду',
@@ -218,7 +220,7 @@ const T={
     figs:{cat:['Киця','Доведіть кицю до мисочки.','Супер киця! Мяу!','Киця втомилася. Мр-р-р'],
       mouse:['Мишка','Доведіть мишку до нірки.','Супер мишка! Пі-пі!','Мишка втомилася. Пі-і-і'],
       frog:['Жабка','Доведіть жабку до калюжки.','Супер жабка! Ква!','Жабка втомилася. Ква-а-а']}},
-  en:{chess:{name:'Knight vs rooks',restart:'New<br>game',start:'Tap the knight. Reach the last rank.',pick:'Choose where to jump.',wait:'Rooks’ turn…',check:'Your knight is attacked! Get away.',win:'You win! The knight reached the last rank.',lose:'The knight is down. Try again.'},lang:'English',settings:'Settings',sound:'Sound',vol:'Master volume',music:'Music',sfx:'Sound effects',mute:'🔇 Turn sound off',unmute:'🔊 Turn sound on',title:'Live Labyrinth',board:'Maze',look:'Appearance',figure:'Character (and maze skin)',bg:'Background colour',language:'Language',done:'Done',
+  en:{pickMusic:'🎵 Choose your own music',lullaby:'Back to the lullaby',badFile:'This file could not be played.',chess:{name:'Knight vs rooks',restart:'New<br>game',start:'Tap the knight. Reach the last rank.',pick:'Choose where to jump.',wait:'Rooks’ turn…',check:'Your knight is attacked! Get away.',win:'You win! The knight reached the last rank.',lose:'The knight is down. Try again.'},lang:'English',settings:'Settings',sound:'Sound',vol:'Master volume',music:'Music',sfx:'Sound effects',mute:'🔇 Turn sound off',unmute:'🔊 Turn sound on',title:'Live Labyrinth',board:'Maze',look:'Appearance',figure:'Character (and maze skin)',bg:'Background colour',language:'Language',done:'Done',
     jump:'Big<br>jump',restart:'New<br>maze',up:'Up',down:'Down',left:'Left',right:'Right',
     win:m=>`You win! Moves: ${m}. Next game…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Game ${a} of ${b}. `,moves:m=>`Moves: ${m}. `,
     hint:'Where to jump? Pick a direction.',scared:'No, I’m scared. I’ll fall',
@@ -226,7 +228,7 @@ const T={
     figs:{cat:['Cat','Guide the cat to the bowl.','Super cat! Meow!','The cat is tired. Purr…'],
       mouse:['Mouse','Guide the mouse to its hole.','Super mouse! Squeak!','The mouse is tired. Squeee…'],
       frog:['Frog','Guide the frog to the puddle.','Super frog! Ribbit!','The frog is tired. Ribbi-i-it…']}},
-  sv:{chess:{name:'Springaren mot tornen',restart:'Nytt<br>parti',start:'Tryck på springaren. Nå sista raden.',pick:'Välj vart du vill hoppa.',wait:'Tornens drag…',check:'Springaren är hotad! Fly.',win:'Du vann! Springaren nådde sista raden.',lose:'Springaren föll. Försök igen.'},lang:'Svenska',settings:'Inställningar',sound:'Ljud',vol:'Huvudvolym',music:'Musik',sfx:'Ljudeffekter',mute:'🔇 Stäng av ljudet',unmute:'🔊 Sätt på ljudet',title:'Levande labyrinten',board:'Labyrint',look:'Utseende',figure:'Figur (och labyrintens stil)',bg:'Bakgrundsfärg',language:'Språk',done:'Klar',
+  sv:{pickMusic:'🎵 Välj egen musik',lullaby:'Tillbaka till vaggvisan',badFile:'Filen kunde inte spelas.',chess:{name:'Springaren mot tornen',restart:'Nytt<br>parti',start:'Tryck på springaren. Nå sista raden.',pick:'Välj vart du vill hoppa.',wait:'Tornens drag…',check:'Springaren är hotad! Fly.',win:'Du vann! Springaren nådde sista raden.',lose:'Springaren föll. Försök igen.'},lang:'Svenska',settings:'Inställningar',sound:'Ljud',vol:'Huvudvolym',music:'Musik',sfx:'Ljudeffekter',mute:'🔇 Stäng av ljudet',unmute:'🔊 Sätt på ljudet',title:'Levande labyrinten',board:'Labyrint',look:'Utseende',figure:'Figur (och labyrintens stil)',bg:'Bakgrundsfärg',language:'Språk',done:'Klar',
     jump:'Stora<br>hoppet',restart:'Ny<br>labyrint',up:'Upp',down:'Ner',left:'Vänster',right:'Höger',
     win:m=>`Du vann! Drag: ${m}. Nästa spel…`,bonus:n=>`Bonus ${n}×${n}! `,game:(a,b)=>`Spel ${a} av ${b}. `,moves:m=>`Drag: ${m}. `,
     hint:'Vart ska jag hoppa? Välj riktning.',scared:'Nej, jag är rädd. Jag ramlar',
@@ -238,6 +240,7 @@ const T={
 // ── Звук: усе синтезується тут, без аудіофайлів
 let AC=null,master,musicBus,sfxBus,noise,seq=0,noteAt=0,noteI=0;
 function audioInit(){
+  ownPlay();
   if(AC){if(AC.state==='suspended'&&!document.hidden)AC.resume();return;}
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   AC=new C();master=AC.createGain();musicBus=AC.createGain();sfxBus=AC.createGain();
@@ -246,7 +249,7 @@ function audioInit(){
   const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   setVolumes();noteAt=AC.currentTime+.1;seq=setInterval(schedule,100);
 }
-function setVolumes(){if(!AC)return;const now=AC.currentTime;
+function setVolumes(){ownVolume();if(!AC)return;const now=AC.currentTime;
   master.gain.setTargetAtTime(prefs.mute?0:prefs.vol/100,now,.02);
   musicBus.gain.setTargetAtTime(prefs.music/100*.3,now,.02);
   sfxBus.gain.setTargetAtTime(prefs.sfx/100*.7,now,.02);}
@@ -292,6 +295,7 @@ function piano(m,at,dur,vol){
 }
 function schedule(){
   if(!AC||AC.state!=='running')return;
+  if(ownName)return; // грає музика користувача
   if(noteAt<AC.currentTime)noteAt=AC.currentTime+.05;
   while(noteAt<AC.currentTime+.6){
     const p=PHRASES[noteI];let at=noteAt;
@@ -318,7 +322,19 @@ function winSound(fig){if(!live())return;const t=AC.currentTime+.02;
   else if(fig==='mouse'){for(const d of [0,.16,.44,.58,.72])tone(sfxBus,'sine',[2200,3300],t+d,.09,.22);}
   else{for(const d of [0,.45]){tone(sfxBus,'square',[190,150],t+d,.14,.12,{lfo:42,depth:80});tone(sfxBus,'square',[260,200],t+d+.16,.2,.12,{lfo:36,depth:110});}}
 }
-function appPause(p){if(!AC)return;p?AC.suspend():AC.resume();}
+function appPause(p){paused=p;p?$('own').pause():ownPlay();if(!AC)return;p?AC.suspend():AC.resume();}
+// ── власна музика з пам'яті пристрою (копія зберігається в IndexedDB)
+let ownName='',ownError=false,paused=false;
+function ownVolume(){const a=$('own');a.volume=prefs.vol/100*prefs.music/100;a.muted=prefs.mute;}
+function ownPlay(){if(ownName&&!paused&&$('own').paused)$('own').play()?.catch(()=>{});}
+function db(mode,run){return new Promise((res,rej)=>{const o=indexedDB.open('maze-music',1);
+  o.onupgradeneeded=()=>o.result.createObjectStore('t');o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const tx=o.result.transaction('t',mode),r=run(tx.objectStore('t'));
+    tx.oncomplete=()=>{o.result.close();res(r.result);};tx.onerror=tx.onabort=()=>{o.result.close();rej(tx.error);};};});}
+function ownUse(blob,name){const a=$('own');if(a.src)URL.revokeObjectURL(a.src);
+  ownName=name;ownError=false;a.src=URL.createObjectURL(blob);ownVolume();ownPlay();}
+function ownReset(){const a=$('own');a.pause();if(a.src)URL.revokeObjectURL(a.src);a.removeAttribute('src');ownName='';
+  db('readwrite',st=>st.delete('track')).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>appPause(document.hidden));
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,audioInit,true);
 // ── Кінь проти тур: правила. Клітинка = ряд*8+стовпець, ряд 0 — остання лінія (мета коня)
@@ -380,8 +396,10 @@ const horse=`<g stroke="#4a4a4a" stroke-width=".025" stroke-linejoin="round">`+
   P('M-.2 .24 C-.22 .06 -.1 -.02 .02 -.08 L-.12 -.04 C-.2 .04 -.3 0 -.3 -.08 L-.14 -.26 L-.08 -.38 L-.02 -.3 L.05 -.41 L.09 -.29 C.24 -.2 .28 .04 .22 .24Z','#d9d9d9')+
   L('M.09 -.27 C.19 -.17 .22 0 .19 .16','#9b9b9b',.045)+E(-.05,-.19,.025,.03,'#222','stroke="none"')+E(-.26,-.06,.014,.014,'#444','stroke="none"')+
   rect(-.27,.24,.54,.08,'#cfcfcf','rx=".02"')+rect(-.32,.31,.64,.09,'#bdbdbd','rx=".03"')+`</g>`;
-const tower=`<g stroke="#222" stroke-width=".022" stroke-linejoin="round">`+
-  P('M-.26 .34 L-.21 -.18 L-.28 -.18 L-.28 -.4 L-.17 -.4 L-.17 -.3 L-.06 -.3 L-.06 -.4 L.06 -.4 L.06 -.3 L.17 -.3 L.17 -.4 L.28 -.4 L.28 -.18 L.21 -.18 L.26 .34Z','#4d5054')+
+const TOWER='M-.26 .34 L-.21 -.18 L-.28 -.18 L-.28 -.4 L-.17 -.4 L-.17 -.3 L-.06 -.3 L-.06 -.4 L.06 -.4 L.06 -.3 L.17 -.3 L.17 -.4 L.28 -.4 L.28 -.18 L.21 -.18 L.26 .34Z';
+// білий контур під баштою, щоб її було видно на темних клітинках
+const tower=`<g fill="#fff" stroke="#fff" stroke-width=".085" stroke-linejoin="round"><path d="${TOWER}"/><rect x="-.33" y=".32" width=".66" height=".09"/></g><g stroke="#222" stroke-width=".022" stroke-linejoin="round">`+
+  P(TOWER,'#4d5054')+
   rect(-.33,.32,.66,.09,'#3c3f43','rx=".02"')+`</g>`+
   L('M-.21 -.18 H.21 M-.22 -.01 H.22 M-.24 .17 H.24 M-.05 -.18 V-.01 M.09 -.01 V.17 M-.1 .17 V.32','#2a2c2f',.018)+
   [[-.25,.34,.1,.07],[-.13,.37,.09,.05],[.02,.38,.07,.04],[.2,.35,.11,.07],[.3,.39,.05,.04],[-.19,.25,.04,.06],[.22,.24,.035,.07]].map(([x,y,a,b])=>E(x,y,a,b,'#2f5d34')).join('')+
@@ -403,7 +421,10 @@ function board(){
     h+=`<g transform="translate(${c} ${r})">`+rect(0,0,1.005,1.005,dark?'#3d4a46':'#ece7de')+
       E(.3+v*.2,.65-v*.2,.3,.2,dark?'#46544f':'#e2dcd1')+
       `<g transform="rotate(${rot} .5 .5)">`+L(veins[v],dark?'#8fa39a':'#a9a297',.014,'opacity=".55"')+L(veins[(v+1)%3],dark?'#1f2926':'#fff',.03,'opacity=".35"')+`</g></g>`;}
-  return h+rect(0,0,8,.07,'#d4af37')+rect(0,0,8,8,'none','stroke="#6b5a3a" stroke-width=".08"');
+  // зелене сяйво на останній лінії — мета коня
+  h+=`<defs><linearGradient id="goalg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3dff6e" stop-opacity=".85"/><stop offset="1" stop-color="#3dff6e" stop-opacity=".2"/></linearGradient></defs>`+
+    `<g class="goal">${rect(0,0,8,1,'url(#goalg)')}${L('M0 .04 H8','#3dff6e',.11)}</g>`;
+  return h+rect(0,0,8,8,'none','stroke="#6b5a3a" stroke-width=".08"');
 }
 const put=(el,x,y,extra='')=>el.setAttribute('transform',`translate(${x+.5} ${y+.5}) ${extra}`);
 function tween(ms,step){const g=gen;return new Promise(res=>{let t0;
@@ -607,6 +628,8 @@ function menu(){const l=t();
   $('hsound').textContent=l.sound;
   for(const k of ['vol','music','sfx']){$('l_'+k).textContent=l[k];$(k).value=prefs[k];$(k).disabled=prefs.mute;}
   $('mute').textContent=prefs.mute?l.unmute:l.mute;$('mute').setAttribute('aria-pressed',prefs.mute);
+  $('pick').textContent=l.pickMusic;$('lullaby').textContent=l.lullaby;$('lullaby').hidden=!ownName;
+  $('track').textContent=ownError?l.badFile:ownName?'♪ '+ownName:'';
 }
 $('settings').onclick=()=>{unsay();menu();$('menu').hidden=false;};
 $('menu').onclick=e=>{
@@ -618,6 +641,12 @@ $('menu').onclick=e=>{
   if(b.id==='mute'){prefs.mute=!prefs.mute;setVolumes();}
   save();draw();menu();
 };
+$('pick').onclick=()=>{$('file').value='';$('file').click();};
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;ownUse(f,f.name);menu();
+  db('readwrite',st=>st.put({blob:f,name:f.name},'track')).catch(()=>{});};
+$('lullaby').onclick=()=>{ownReset();ownError=false;};
+$('own').onerror=()=>{if(!ownName)return;ownReset();ownError=true;menu();};
+db('readonly',st=>st.get('track')).then(t=>{if(t)ownUse(t.blob,t.name);}).catch(()=>{});
 for(const k of ['vol','music','sfx'])$(k).oninput=()=>{prefs[k]=+$(k).value;save();setVolumes();};
 $('sfx').onchange=()=>stepSound(prefs.fig);
 audioInit();
